@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 875" role="img" aria-labelledby="01-positioning-arch-title 01-positioning-arch-desc" lang="zh-CN" font-family="'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif">
+  <title id="01-positioning-arch-title">一次 Hook 如何穿过 AW</title>
+  <desc id="01-positioning-arch-desc">用户选择策略，AW 核验实例并组装步骤，框架在工具执行点采纳结果。</desc>
+  <defs>
+    <marker id="01-positioning-arch-tip-526d82" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#526d82" stroke-width="1.8" stroke-linejoin="round" />
+    </marker>
+    <marker id="01-positioning-arch-tip-155d4e" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#155d4e" stroke-width="1.8" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="875" rx="0" fill="#f8fafb" stroke="none" />
+  <rect x="40" y="38" width="6" height="40" rx="3" fill="#155d4e" stroke="none" />
+  <text x="64" y="70" fill="#152a3e" font-size="34" font-weight="700" text-anchor="start">一次 Hook 如何穿过 AW</text>
+  <text x="64" y="110" fill="#43596c" font-size="19" font-weight="400" text-anchor="start">用户选择策略，AW 核验实例并组装步骤，框架在工具执行点采纳结果。</text>
+  <line x1="40" y1="138" x2="1160" y2="138" stroke="#d5dfe4" />
+  <g data-role="card">
+    <rect x="48" y="164" width="400" height="96" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
+    <text x="68" y="196" fill="#284d83" font-size="22" font-weight="700" text-anchor="start">用户与部署平台</text>
+    <text x="68" y="228" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">配置目标、入口、Provider 与失败动作。</text>
+  </g>
+  <g data-role="card">
+    <rect x="48" y="294" width="400" height="126" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
+    <text x="68" y="326" fill="#284d83" font-size="22" font-weight="700" text-anchor="start">框架 Adapter 与双语言 SDK</text>
+    <text x="68" y="358" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">10 个框架入口，加上通用 sdk profile。</text>
+    <text x="68" y="384" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">把原生会话与工具回调映射为语义 Hook。</text>
+  </g>
+  <g data-role="card">
+    <rect x="48" y="454" width="400" height="100" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="68" y="486" fill="#155d4e" font-size="22" font-weight="700" text-anchor="start">AW Service</text>
+    <text x="68" y="518" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">核验进程与绑定，固定任务策略版本。</text>
+  </g>
+  <g data-role="card">
+    <rect x="492" y="454" width="308" height="100" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="512" y="486" fill="#155d4e" font-size="22" font-weight="700" text-anchor="start">Host</text>
+    <text x="512" y="518" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">按已准入的顺序调度步骤。</text>
+  </g>
+  <g data-role="card">
+    <rect x="848" y="454" width="304" height="100" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="868" y="486" fill="#155d4e" font-size="22" font-weight="700" text-anchor="start">Exec</text>
+    <text x="868" y="518" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">以期限和输出限额运行命令。</text>
+  </g>
+  <path d="M 184 260 V 292" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <path d="M 184 420 V 452" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <path d="M 448 507 H 489" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <path d="M 800 507 H 845" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <g data-role="card">
+    <rect x="492" y="164" width="660" height="140" rx="12" fill="#f0edf9" stroke="#cec6e6" />
+    <text x="512" y="196" fill="#58427e" font-size="22" font-weight="700" text-anchor="start">Config、Core 与契约库</text>
+    <text x="512" y="228" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">Config 校验静态引用，Core 将配置与能力证据编译为准入策略。</text>
+    <text x="512" y="254" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">Service 使用 FileJournal 记录运行事实。</text>
+  </g>
+  <path d="M 648 304 V 451" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" stroke-dasharray="6 5" />
+  <text x="668" y="385" fill="#43596c" font-size="16" font-weight="400" text-anchor="start">提供策略快照</text>
+  <g data-role="card">
+    <rect x="848" y="594" width="304" height="100" rx="12" fill="#fcf2dd" stroke="#e7d0a2" />
+    <text x="868" y="626" fill="#77531c" font-size="21" font-weight="700" text-anchor="start">Provider 进程协议</text>
+    <text x="868" y="658" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">stdio · aw-provider/v1alpha1</text>
+  </g>
+  <path d="M 1000 554 V 591" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <g data-role="card">
+    <rect x="48" y="594" width="752" height="100" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
+    <text x="68" y="626" fill="#284d83" font-size="21" font-weight="700" text-anchor="start">原生执行点采纳结果</text>
+    <text x="68" y="658" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">Service 经 Adapter / SDK 交回决定，框架负责实际派发、改参或扣留结果。</text>
+  </g>
+  <path d="M 848 645 H 803" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-155d4e)" />
+  <path d="M 1000 694 V 760" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <line x1="235" y1="727" x2="999" y2="727" stroke="#526d82" />
+  <path d="M 235 727 V 760" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <path d="M 600 727 V 760" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#01-positioning-arch-tip-526d82)" />
+  <g data-role="card">
+    <rect x="48" y="763" width="338" height="88" rx="12" fill="#fcf2dd" stroke="#e7d0a2" />
+    <text x="68" y="795" fill="#77531c" font-size="20" font-weight="700" text-anchor="start">SecCore</text>
+    <text x="68" y="827" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">安全检查与 PII 处理</text>
+  </g>
+  <g data-role="card">
+    <rect x="430" y="763" width="338" height="88" rx="12" fill="#fcf2dd" stroke="#e7d0a2" />
+    <text x="450" y="795" fill="#77531c" font-size="20" font-weight="700" text-anchor="start">Tokenless</text>
+    <text x="450" y="827" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">命令建议与文本压缩</text>
+  </g>
+  <g data-role="card">
+    <rect x="814" y="763" width="338" height="88" rx="12" fill="#fcf2dd" stroke="#e7d0a2" />
+    <text x="834" y="795" fill="#77531c" font-size="20" font-weight="700" text-anchor="start">自定义 Provider</text>
+    <text x="834" y="827" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">实现同一协议即可接入</text>
+  </g>
+</svg>

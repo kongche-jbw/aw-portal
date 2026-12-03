@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1138" role="img" aria-labelledby="02-call-lifecycle-title 02-call-lifecycle-desc" lang="zh-CN" font-family="'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif">
+  <title id="02-call-lifecycle-title">一次工具调用的门禁与采纳</title>
+  <desc id="02-call-lifecycle-desc">示例采用已支持单次审批与结果替换的入口，每个步骤都受当前 Task 的策略版本约束。</desc>
+  <defs>
+    <marker id="02-call-lifecycle-tip-526d82" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#526d82" stroke-width="1.8" stroke-linejoin="round" />
+    </marker>
+    <marker id="02-call-lifecycle-tip-155d4e" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#155d4e" stroke-width="1.8" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="1138" rx="0" fill="#f8fafb" stroke="none" />
+  <rect x="40" y="38" width="6" height="40" rx="3" fill="#155d4e" stroke="none" />
+  <text x="64" y="70" fill="#152a3e" font-size="34" font-weight="700" text-anchor="start">一次工具调用的门禁与采纳</text>
+  <text x="64" y="110" fill="#43596c" font-size="19" font-weight="400" text-anchor="start">示例采用已支持单次审批与结果替换的入口，每个步骤都受当前 Task 的策略版本约束。</text>
+  <line x1="40" y1="138" x2="1160" y2="138" stroke="#d5dfe4" />
+  <g data-role="card">
+    <rect x="48" y="159" width="530" height="110" rx="12" fill="#f0edf9" stroke="#cec6e6" />
+    <text x="68" y="191" fill="#58427e" font-size="20" font-weight="700" text-anchor="start">离线配置与 Descriptor</text>
+    <text x="68" y="223" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">aw config descriptor 按目标和能力上限预检配置。</text>
+    <text x="68" y="249" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">离线描述符携带挂载提示与配置版本。</text>
+  </g>
+  <g data-role="card">
+    <rect x="622" y="159" width="530" height="110" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
+    <text x="642" y="191" fill="#284d83" font-size="20" font-weight="700" text-anchor="start">运行时登记与准入</text>
+    <text x="642" y="223" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">aw run 受管启动，或用 aw connect --sdk-pid 协作挂载。</text>
+    <text x="642" y="249" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">Host 发现 Provider，Core 凭证据执行纯函数 admit。</text>
+  </g>
+  <path d="M 578 215 H 619" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <g data-role="card">
+    <rect x="399" y="298" width="148" height="46" rx="9" fill="#eaf2fc" stroke="#bed2ec" />
+    <text x="473" y="328" fill="#284d83" font-size="18" font-weight="700" text-anchor="middle">框架执行点</text>
+  </g>
+  <line x1="473" y1="346" x2="473" y2="1061" stroke="#b9c8d2" stroke-dasharray="4 6" />
+  <g data-role="card">
+    <rect x="604" y="298" width="148" height="46" rx="9" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="678" y="328" fill="#155d4e" font-size="18" font-weight="700" text-anchor="middle">AW Service</text>
+  </g>
+  <line x1="678" y1="346" x2="678" y2="1061" stroke="#b9c8d2" stroke-dasharray="4 6" />
+  <g data-role="card">
+    <rect x="809" y="298" width="148" height="46" rx="9" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="883" y="328" fill="#155d4e" font-size="18" font-weight="700" text-anchor="middle">Host / Exec</text>
+  </g>
+  <line x1="883" y1="346" x2="883" y2="1061" stroke="#b9c8d2" stroke-dasharray="4 6" />
+  <g data-role="card">
+    <rect x="1014" y="298" width="148" height="46" rx="9" fill="#fcf2dd" stroke="#e7d0a2" />
+    <text x="1088" y="328" fill="#77531c" font-size="18" font-weight="700" text-anchor="middle">Provider</text>
+  </g>
+  <line x1="1088" y1="346" x2="1088" y2="1061" stroke="#b9c8d2" stroke-dasharray="4 6" />
+  <g data-role="card">
+    <rect x="48" y="366" width="363" height="96" rx="12" fill="#f0f4f6" stroke="#c6d2d9" />
+    <text x="68" y="398" fill="#3c566a" font-size="19" font-weight="700" text-anchor="start">捕获 tool.before</text>
+    <text x="68" y="430" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">记录会话、调用 ID 和待执行参数。</text>
+  </g>
+  <text x="575" y="386" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">tool.before</text>
+  <path d="M 473 398 H 678" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <text x="780" y="430" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">定位绑定与步骤</text>
+  <path d="M 678 442 H 883" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <g data-role="card">
+    <rect x="48" y="470" width="363" height="96" rx="12" fill="#f0f4f6" stroke="#c6d2d9" />
+    <text x="68" y="502" fill="#3c566a" font-size="19" font-weight="700" text-anchor="start">绑定请求摘要</text>
+    <text x="68" y="534" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">Host 绑定本次 invoke 的 input_digest。</text>
+  </g>
+  <text x="985" y="490" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">invoke · input_digest</text>
+  <path d="M 883 502 H 1088" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <text x="985" y="534" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">回显摘要与请求 ID</text>
+  <path d="M 1088 546 H 883" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <g data-role="card">
+    <rect x="48" y="574" width="363" height="96" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="68" y="606" fill="#155d4e" font-size="19" font-weight="700" text-anchor="start">逐步裁决</text>
+    <text x="68" y="638" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">observe 记录，replace_input 更新候选。</text>
+  </g>
+  <text x="780" y="595" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">返回步骤结果</text>
+  <path d="M 883 607 H 678" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <text x="575" y="638" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">block 分支 · 到此终止</text>
+  <path d="M 678 650 H 473" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <g data-role="card">
+    <rect x="48" y="678" width="363" height="96" rx="12" fill="#fcf2dd" stroke="#e7d0a2" />
+    <text x="68" y="710" fill="#77531c" font-size="19" font-weight="700" text-anchor="start">ask 分支 · 暂停并等待审批</text>
+    <text x="68" y="742" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">绑定参数快照，快照变化使原批准失效。</text>
+  </g>
+  <text x="575" y="698" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">呈现已绑定的调用</text>
+  <path d="M 678 710 H 473" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <text x="575" y="743" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">提交单次决定</text>
+  <path d="M 473 755 H 678" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <g data-role="card">
+    <rect x="48" y="782" width="363" height="96" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
+    <text x="68" y="814" fill="#284d83" font-size="19" font-weight="700" text-anchor="start">执行点采用最终参数</text>
+    <text x="68" y="846" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">批准后继续检查，由框架派发工具。</text>
+  </g>
+  <text x="575" y="806" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">允许继续 / 返回改参</text>
+  <path d="M 678 818 H 473" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <text x="575" y="848" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">tool.after · 候选结果</text>
+  <path d="M 473 860 H 678" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <g data-role="card">
+    <rect x="48" y="886" width="363" height="96" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
+    <text x="68" y="918" fill="#155d4e" font-size="19" font-weight="700" text-anchor="start">结果检查与交付</text>
+    <text x="68" y="950" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">按步骤对可修改的文本槽执行掩码。</text>
+  </g>
+  <text x="780" y="895" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">结果检查</text>
+  <path d="M 678 907 H 883" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <text x="985" y="935" fill="#526d82" font-size="15" font-weight="500" text-anchor="middle">调用结果处理步骤</text>
+  <path d="M 883 947 H 1088" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-526d82)" />
+  <text x="985" y="975" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">replace_result</text>
+  <path d="M 1088 987 H 883" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <text x="780" y="1015" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">已校验的候选结果</text>
+  <path d="M 883 1027 H 678" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <text x="575" y="1055" fill="#155d4e" font-size="15" font-weight="500" text-anchor="middle">采用后交付</text>
+  <path d="M 678 1067 H 473" fill="none" stroke="#155d4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#02-call-lifecycle-tip-155d4e)" />
+  <text x="48" y="1110" fill="#43596c" font-size="18" font-weight="400" text-anchor="start">审计按证据记录步骤结论、审批与工具状态，最终交付和实际掩码以执行点可核验的采纳为准。</text>
+</svg>

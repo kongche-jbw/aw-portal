@@ -1,0 +1,676 @@
+[
+  {
+    "id": "aw-cli",
+    "name": "aw-cli",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-cli",
+    "summary": "aw 命令行入口，把用户操作交给相应的库或本地服务。",
+    "responsibilities": [
+      "解析命令、参数和帮助，保留 Agent 原始参数",
+      "协调启动、连接、实例查询和本地扩展操作"
+    ],
+    "key_types_or_files": [
+      "src/bin/aw.rs",
+      "src/command.rs",
+      "src/command/descriptor.rs",
+      "Cli",
+      "Command"
+    ],
+    "internal_deps": [
+      "aw-adapter",
+      "aw-config",
+      "aw-contracts",
+      "aw-core",
+      "aw-exec",
+      "aw-host",
+      "aw-package",
+      "aw-provider",
+      "aw-service"
+    ],
+    "user_touchpoint": "运行 aw run、aw connect 或 aw config descriptor 时。",
+    "dev_touchpoint": "增加命令、参数或调整启动器向用户呈现的结果时。"
+  },
+  {
+    "id": "aw-config",
+    "name": "aw-config",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-config",
+    "summary": "离线读取 AW 配置，将目标、Hook、步骤和 Provider 引用整理为静态需求。",
+    "responsibilities": [
+      "解析有界文档并按 schema 校验字段",
+      "检查跨字段约束，投影目标所需的事件与效果"
+    ],
+    "key_types_or_files": [
+      "src/lib.rs",
+      "src/requirements.rs",
+      "src/validation.rs",
+      "schemas/configuration-v1alpha1.schema.json",
+      "Configuration",
+      "Validator"
+    ],
+    "internal_deps": [
+      "aw-contracts"
+    ],
+    "user_touchpoint": "编写策略 YAML、排查错误引用或无法解析的配置时。",
+    "dev_touchpoint": "变更配置语法、静态约束或目标需求投影时。"
+  },
+  {
+    "id": "aw-contracts",
+    "name": "aw-contracts",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-contracts",
+    "summary": "定义可交换记录的结构、版本、规范编码与跨记录约束。",
+    "responsibilities": [
+      "注册离线 schema，校验公共对象",
+      "描述 DeploymentDescriptor、单次审批快照及 Source 能力"
+    ],
+    "key_types_or_files": [
+      "src/registry.rs",
+      "src/deployment.rs",
+      "src/approval.rs",
+      "src/canonical.rs",
+      "Registry",
+      "DeploymentDescriptor",
+      "ApprovalToolCall"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "交付 SDK 部署描述符，或排查审批快照字段不匹配时。",
+    "dev_touchpoint": "修改公共记录、schema、规范摘要或版本一致性规则时。"
+  },
+  {
+    "id": "aw-core",
+    "name": "aw-core",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-core",
+    "summary": "把配置与能力证据转换成固定策略，并提供独立的计划 API 和持久 Journal。",
+    "responsibilities": [
+      "预检配置，依据 Provider 证据生成不可变的准入结果",
+      "编译离线部署提示与路由，保存带摘要关联的执行记录"
+    ],
+    "key_types_or_files": [
+      "src/admission.rs",
+      "src/descriptor.rs",
+      "src/routes.rs",
+      "src/journal.rs",
+      "AdmissionEngine",
+      "AdmittedPolicy",
+      "FileJournal"
+    ],
+    "internal_deps": [
+      "aw-config",
+      "aw-contracts",
+      "aw-provider"
+    ],
+    "user_touchpoint": "排查某个效果未通过准入，或核对 Task 的配置版本时。",
+    "dev_touchpoint": "修改 Hook 准入、路由编译、独立计划执行或日志一致性时。"
+  },
+  {
+    "id": "aw-adapter",
+    "name": "aw-adapter",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-adapter",
+    "summary": "维护框架能力目录、原生接线和回调映射，是框架行为与公共 Hook 的交界处。",
+    "responsibilities": [
+      "声明每种入口可兑现的事件和效果",
+      "准备原生注册，将回调转为 Hook，再把决定映射回框架",
+      "维护 qoder、qoder-sdk、openclaw、deepseek-harness、hermes、qwenpaw、pi、claude-sdk、agentscope、codex 十个框架入口，以及通用 sdk profile"
+    ],
+    "key_types_or_files": [
+      "src/adapter.rs",
+      "src/adapter/catalog.rs",
+      "src/adapters.rs",
+      "src/callback.rs",
+      "Adapter",
+      "PreparedLaunch",
+      "HookOutput"
+    ],
+    "internal_deps": [
+      "aw-config",
+      "aw-contracts",
+      "aw-core",
+      "aw-exec",
+      "aw-provider"
+    ],
+    "user_touchpoint": "选择 Qoder、Codex 等原生入口，或判断工具结果能否在该入口替换时。",
+    "dev_touchpoint": "接入新框架、修复回调阶段或验证原生采纳行为时。"
+  },
+  {
+    "id": "aw-service",
+    "name": "aw-service",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-service",
+    "summary": "管理本地实例、Task、事件和审批，按已绑定的策略调用 Host。",
+    "responsibilities": [
+      "核验 Unix 对端和进程代次，维护实例与任务范围",
+      "关联事件、单次审批、时限、取消和审计记录"
+    ],
+    "key_types_or_files": [
+      "src/client.rs",
+      "src/runtime.rs",
+      "src/runtime/process.rs",
+      "src/runtime/approval.rs",
+      "Client",
+      "Process"
+    ],
+    "internal_deps": [
+      "aw-adapter",
+      "aw-config",
+      "aw-contracts",
+      "aw-core",
+      "aw-exec",
+      "aw-host",
+      "aw-provider"
+    ],
+    "user_touchpoint": "连接自管进程、查询实例、处理单次审批和审计时。",
+    "dev_touchpoint": "修改进程归属、任务生命周期、IPC、策略更新或审批恢复时。"
+  },
+  {
+    "id": "aw-host",
+    "name": "aw-host",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-host",
+    "summary": "准备 Provider 执行上下文，按已准入的事件步骤调用并校验结果。",
+    "responsibilities": [
+      "执行 describe 与 validate_config，保留证据和安装文件读锁",
+      "调度有序步骤，处理候选效果、义务和失败动作"
+    ],
+    "key_types_or_files": [
+      "src/lib.rs",
+      "src/event.rs",
+      "src/transport.rs",
+      "src/decision.rs",
+      "Host",
+      "PreparedProviders",
+      "ProcessContext"
+    ],
+    "internal_deps": [
+      "aw-config",
+      "aw-core",
+      "aw-exec",
+      "aw-provider"
+    ],
+    "user_touchpoint": "诊断 Provider 握手、步骤顺序或某次失败动作时。",
+    "dev_touchpoint": "修改能力发现、事件步骤调度、候选效果或有界调用报告时。"
+  },
+  {
+    "id": "aw-exec",
+    "name": "aw-exec",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-exec",
+    "summary": "管理 Linux 子进程和字节传输，为调用方提供时限、输出限额与清理。",
+    "responsibilities": [
+      "按字面 argv 启动命令，限制 stdout 与 stderr",
+      "响应取消和超时，持有运行中安装文件的读锁"
+    ],
+    "key_types_or_files": [
+      "src/lib.rs",
+      "src/linux.rs",
+      "src/packages.rs",
+      "src/uds.rs",
+      "CommandSpec",
+      "Limits",
+      "PackageLeases"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "定位 Hook 超时、输出超限或运行中的安装目录占用时。",
+    "dev_touchpoint": "调整执行时限、子进程生命周期、读锁或底层传输时。"
+  },
+  {
+    "id": "aw-provider",
+    "name": "aw-provider",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-provider",
+    "summary": "提供 aw-provider/v1alpha1 的请求、回复、输入关联与视图校验。",
+    "responsibilities": [
+      "构建并核对请求的 input_digest、请求 ID 与响应方法",
+      "校验效果、结果视图和单次审批参数投影"
+    ],
+    "key_types_or_files": [
+      "src/protocol.rs",
+      "src/view.rs",
+      "src/approval_input.rs",
+      "Protocol",
+      "Request",
+      "Reply",
+      "Outcome"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "编写或调试通过标准输入输出接入 AW 的 Provider 时。",
+    "dev_touchpoint": "修改公共 Provider 消息、响应关联、结果投影或协议校验时。"
+  },
+  {
+    "id": "aw-package",
+    "name": "aw-package",
+    "group": "rust_crates",
+    "repo_path": "src/aw/crates/aw-package",
+    "summary": "为 AW 管理的本地 Provider 扩展提供准入、文件事务与配置编辑。",
+    "responsibilities": [
+      "为安装或移除生成只读计划，执行时复查占用与所有权",
+      "持久化扩展记录，支持显式恢复中断事务"
+    ],
+    "key_types_or_files": [
+      "src/plan.rs",
+      "src/store.rs",
+      "src/config_edit.rs",
+      "PackagePlan"
+    ],
+    "internal_deps": [
+      "aw-config",
+      "aw-exec"
+    ],
+    "user_touchpoint": "通过 aw install 管理本地 Provider 或使用 aw recover 处理事务时。",
+    "dev_touchpoint": "修改本地扩展的包格式准入、事务恢复或配置编辑时。"
+  },
+  {
+    "id": "sdk-python",
+    "name": "anolisa-aw-sdk",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/python",
+    "summary": "Python 核心包，业务通过 aw_sdk 建立实例，并在任务范围内提交语义事件。",
+    "responsibilities": [
+      "提供 Instance、Task、审批与 IPC",
+      "以可选模块提供 ProfileSource 和 Linux 线程归属"
+    ],
+    "key_types_or_files": [
+      "src/aw_sdk/__init__.py",
+      "src/aw_sdk/task_scope.py",
+      "src/aw_sdk/profile_source.py",
+      "src/aw_sdk/tid_carrier.py",
+      "Instance",
+      "Task",
+      "ProfileSource",
+      "TidCarrier"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "在 Python 应用自管启动与任务生命周期时。",
+    "dev_touchpoint": "修改 Python 客户端、可选插桩或线程信标时。",
+    "sdk_deps": []
+  },
+  {
+    "id": "sdk-python-claude",
+    "name": "anolisa-aw-sdk-claude",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/python-adapters/claude",
+    "summary": "为常驻 Claude Agent SDK 应用提供协作挂载与 MCP 工具桥。",
+    "responsibilities": [
+      "以不可变 Task 运行受管客户端",
+      "在 Claude SDK 的原生入口创建受管 MCP 工具"
+    ],
+    "key_types_or_files": [
+      "src/aw_sdk_claude/__init__.py",
+      "setup.py",
+      "ResidentClaude",
+      "create_sdk_mcp_server"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "为常驻 Claude Python 工作者接入 AW 时。",
+    "dev_touchpoint": "修改 Claude 客户端接线、MCP 工具回调或交付内容时。",
+    "sdk_deps": [
+      "anolisa-aw-sdk"
+    ]
+  },
+  {
+    "id": "sdk-python-qwenpaw",
+    "name": "anolisa-aw-sdk-qwenpaw",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/python-adapters/qwenpaw",
+    "summary": "把 QwenPaw 插件生命周期接到 AW 的 Task 与工具回调。",
+    "responsibilities": [
+      "提供完整插件和仅处理工具结果的插件",
+      "按需准备匹配版本的原生路径优化"
+    ],
+    "key_types_or_files": [
+      "src/aw_sdk_qwenpaw/__init__.py",
+      "src/aw_sdk_qwenpaw/_sdk.py",
+      "src/aw_sdk_qwenpaw/_after.py",
+      "QwenPawPlugin",
+      "AfterOnlyPlugin"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "给 QwenPaw App 安装插件，选择完整检查或结果检查时。",
+    "dev_touchpoint": "更改 QwenPaw 插件装载、工具中间件或结果采纳时。",
+    "sdk_deps": [
+      "anolisa-aw-sdk"
+    ]
+  },
+  {
+    "id": "sdk-typescript",
+    "name": "@anolisa/aw-sdk",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/typescript",
+    "summary": "Node.js 应用通过 TypeScript 类型和 ESM 客户端接入 AW。",
+    "responsibilities": [
+      "提供实例、任务、审批与部署配置 API",
+      "通过子路径按需加载 ProfileSource、工作者接线及 TID 信标"
+    ],
+    "key_types_or_files": [
+      "src/client.mjs",
+      "src/index.d.ts",
+      "src/profile-source.mjs",
+      "src/tid-carrier.mjs",
+      "Instance",
+      "Task",
+      "TidCarrier"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "从 JavaScript 或 TypeScript 的应用工厂接入统一 Hook 时。",
+    "dev_touchpoint": "修改 Node 客户端、任务作用域、可选插桩或公开类型时。",
+    "sdk_deps": []
+  },
+  {
+    "id": "sdk-typescript-qoder",
+    "name": "@anolisa/aw-sdk-qoder",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/typescript-adapters/qoder",
+    "summary": "把 Qoder Agent SDK 的公开 Hook 接入应用已有的 query 工厂。",
+    "responsibilities": [
+      "载入目标配置，按首个受保护边界准入任务",
+      "向原生 query 安装可兑现的路由与 Hook"
+    ],
+    "key_types_or_files": [
+      "src/index.mjs",
+      "src/index.d.ts",
+      "examples/qoder.mjs",
+      "createQoderBridge",
+      "qoderInstallRoutes"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "已有 Qoder SDK query 工厂需要选配 AW 时。",
+    "dev_touchpoint": "调整 Qoder 公开 Hook、路由安装或首次查询绑定时。",
+    "sdk_deps": [
+      "@anolisa/aw-sdk"
+    ]
+  },
+  {
+    "id": "sdk-typescript-deepseek-harness",
+    "name": "@anolisa/aw-sdk-deepseek-harness",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/typescript-adapters/deepseek-harness",
+    "summary": "为 DeepSeek Harness 的 Cordis 插件及 ACP 会话提供协作入口。",
+    "responsibilities": [
+      "为 Bridge 请求建立独立 Task",
+      "安装工具回调，封装 ACP 会话连接"
+    ],
+    "key_types_or_files": [
+      "src/index.mjs",
+      "src/acp.mjs",
+      "src/acp.d.ts",
+      "createDeepSeekBridge",
+      "openDeepSeekAcpSession"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "在 Cordis 应用或 ACP 客户端接入 DeepSeek Harness 时。",
+    "dev_touchpoint": "修改 Cordis 工具映射、请求边界或 ACP 连接时。",
+    "sdk_deps": [
+      "@anolisa/aw-sdk"
+    ]
+  },
+  {
+    "id": "sdk-typescript-pi",
+    "name": "@anolisa/aw-sdk-pi",
+    "group": "sdk_packages",
+    "repo_path": "src/aw/sdk/typescript-adapters/pi",
+    "summary": "为已有 Pi worker 工厂提供协作挂载和 TaskScope。",
+    "responsibilities": [
+      "装载 Pi 应用工厂与原生接线",
+      "公布协作挂载入口并管理常驻工作者的任务范围"
+    ],
+    "key_types_or_files": [
+      "src/index.mjs",
+      "src/index.d.ts",
+      "scripts/build.mjs",
+      "PiWorkerOptions",
+      "runPiWorker"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "在应用持有 Pi 工作者时接入 AW。",
+    "dev_touchpoint": "适配 Pi 工作者入口、作用域、释放顺序或打包时。",
+    "sdk_deps": [
+      "@anolisa/aw-sdk"
+    ]
+  },
+  {
+    "id": "provider-sec-core",
+    "name": "aw-provider-sec-core",
+    "group": "providers",
+    "repo_path": "providers/agent-sec-core",
+    "summary": "将 AW 事件交给 SecCore 检查，并将结果映射为受支持的效果。",
+    "responsibilities": [
+      "按配置进行代码、提示、工具 PII 或 Skill 检查",
+      "连接 CLI 或适用的 daemon 操作，可为线程信标分配会话槽号"
+    ],
+    "key_types_or_files": [
+      "src/lib.rs",
+      "src/daemon_client.rs",
+      "src/tool_pii.rs",
+      "src/session.rs",
+      "include/tid_session_abi.h",
+      "Transport",
+      "aw_tid_entry"
+    ],
+    "internal_deps": [
+      "aw-exec",
+      "aw-provider"
+    ],
+    "user_touchpoint": "选择 SecCore 安全检查、结果脱敏或可信线程归属时。",
+    "dev_touchpoint": "修改 SecCore 私有配置、扫描器映射、会话注册表或共享 ABI 时。"
+  },
+  {
+    "id": "provider-tokenless",
+    "name": "aw-provider-tokenless",
+    "group": "providers",
+    "repo_path": "providers/tokenless",
+    "summary": "通过 Tokenless CLI 提供工具结果压缩与受支持的调用前命令改写。",
+    "responsibilities": [
+      "调用前协商命令改写，使用后端自带的 RTK",
+      "调用后只替换允许的文本槽，保持原生结果结构"
+    ],
+    "key_types_or_files": [
+      "src/lib.rs",
+      "src/pretool.rs",
+      "src/protocol.rs",
+      "src/view.rs",
+      "run"
+    ],
+    "internal_deps": [
+      "aw-exec",
+      "aw-provider"
+    ],
+    "user_touchpoint": "选择 Tokenless 减少交给模型的工具输出时。",
+    "dev_touchpoint": "修改命令建议、结果投影或后端协议适配时。"
+  },
+  {
+    "id": "aw-distribution",
+    "name": "AW 发行组包",
+    "group": "packaging_and_docs",
+    "repo_path": "distribution/packaging/aw",
+    "summary": "组合 core 和两个 Provider 的独立归档，构建指定提交的 SDK 候选件。",
+    "responsibilities": [
+      "按组件装配二进制与模板，生成校验信息",
+      "按 SDK_PACKAGES 构建四个 npm 包和三个 wheel，检查包边界"
+    ],
+    "key_types_or_files": [
+      "build.py",
+      "package.py",
+      "sdk_candidate.py",
+      "verify_release_assets.py",
+      "SDK_PACKAGES"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "核对安装物来源、SDK 离线包与交付清单时。",
+    "dev_touchpoint": "更改组件装配、候选包清单或发行校验时。"
+  },
+  {
+    "id": "aw-workspace",
+    "name": "框架工作区",
+    "group": "packaging_and_docs",
+    "repo_path": "src/aw",
+    "summary": "Rust workspace 显式列出十个框架 crate，并通过 Makefile 暴露组件构建入口。",
+    "responsibilities": [
+      "统一框架成员与共享依赖版本",
+      "记录框架变更及贡献约定"
+    ],
+    "key_types_or_files": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "Makefile",
+      "CHANGELOG_zh.md"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "从源码构建 aw 或查找某次版本变化时。",
+    "dev_touchpoint": "调整 workspace 成员、依赖版本或组件构建入口时。"
+  },
+  {
+    "id": "aw-component-packaging",
+    "name": "组件安装规则",
+    "group": "packaging_and_docs",
+    "repo_path": "src/aw/packaging",
+    "summary": "定义 AW core 的构建目标和预构建文件安装布局。",
+    "responsibilities": [
+      "构建 CLI",
+      "按 PREFIX、AWPRJ 与 DESTDIR 安装预构建产物"
+    ],
+    "key_types_or_files": [
+      "build.mk",
+      "install.mk"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "从组件目录构建或暂存安装时。",
+    "dev_touchpoint": "变更 core 安装目的地或组件 Make 目标时。"
+  },
+  {
+    "id": "aw-checks",
+    "name": "组件检查脚本",
+    "group": "packaging_and_docs",
+    "repo_path": "src/aw/scripts",
+    "summary": "组织工作区、布局、原生接入与包边界检查。",
+    "responsibilities": [
+      "选择检查组并执行门禁",
+      "核对测试清单、回归矩阵与包边界"
+    ],
+    "key_types_or_files": [
+      "check.py",
+      "check_inventory.py",
+      "check_layout.py",
+      "check_matrix.py"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "复核本地构建的验证范围时。",
+    "dev_touchpoint": "调整检查入口、范围选择或新增验收用例时。"
+  },
+  {
+    "id": "aw-native-tests",
+    "name": "原生验收矩阵",
+    "group": "packaging_and_docs",
+    "repo_path": "src/aw/tests",
+    "summary": "以矩阵、夹具和原生实验记录框架的阶段、效果与交付边界。",
+    "responsibilities": [
+      "维护原生与回归矩阵",
+      "覆盖工作者生命周期、模型前后与实际工具执行边界"
+    ],
+    "key_types_or_files": [
+      "native-matrix.json",
+      "regression-matrix.json",
+      "codex_policy.py"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "查阅特定接入方式的实际覆盖时。",
+    "dev_touchpoint": "修改原生行为或加入对应回归证据时。"
+  },
+  {
+    "id": "aw-sdk-tests",
+    "name": "跨语言 SDK 合同测试",
+    "group": "packaging_and_docs",
+    "repo_path": "src/aw/sdk/tests",
+    "summary": "用双语言消费者验证公共语义、打包及发行合同。",
+    "responsibilities": [
+      "对照 Python 与 Node 消费者",
+      "验证核心包及可选适配包可安装与加载"
+    ],
+    "key_types_or_files": [
+      "direct_contract.py",
+      "semantic_contract.py",
+      "release_contract.py"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "核对候选 SDK 的跨语言行为时。",
+    "dev_touchpoint": "变更公共 API、构建输出或语言适配包边界时。"
+  },
+  {
+    "id": "aw-design",
+    "name": "AW 设计文档",
+    "group": "packaging_and_docs",
+    "repo_path": "src/aw/docs/design",
+    "summary": "维护架构、离线准入、Hook 执行、实例和 Provider 边界的双语说明。",
+    "responsibilities": [
+      "从设计索引定位运行机制",
+      "记录模块分工及贡献者必须遵循的合同"
+    ],
+    "key_types_or_files": [
+      "zh/README.md",
+      "zh/architecture.md",
+      "zh/runtime/provider-host.md",
+      "en/README.md"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "需要理解一次请求如何穿过 AW 时。",
+    "dev_touchpoint": "实现变化影响架构、所有权或服务协议时。"
+  },
+  {
+    "id": "aw-user-guide",
+    "name": "用户指南",
+    "group": "packaging_and_docs",
+    "repo_path": "docs/user-guide/zh/aw",
+    "summary": "从安装、配置和可观测性入口定位可用效果。",
+    "responsibilities": [
+      "维护 CLI 用户路径",
+      "按框架与入口说明可用能力"
+    ],
+    "key_types_or_files": [
+      "index.md",
+      "installation.md",
+      "capabilities.md",
+      "observability.md"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "安装 AW、配置策略或比较框架能力时。",
+    "dev_touchpoint": "修改用户命令、能力矩阵或安装前提时。"
+  },
+  {
+    "id": "aw-developer-guide",
+    "name": "集成开发指南",
+    "group": "packaging_and_docs",
+    "repo_path": "docs/developer-guide/zh/aw",
+    "summary": "记录各框架、SDK、部署方式与 Provider 协议的接入方法。",
+    "responsibilities": [
+      "说明怎样接入自管应用与部署生命周期",
+      "给出第三方 Provider 的消息与配置边界"
+    ],
+    "key_types_or_files": [
+      "index.md",
+      "deployment/process-attach.md",
+      "providers/protocol.md"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "接入现有应用或开发自定义 Provider 时。",
+    "dev_touchpoint": "更改公开 SDK 行为、部署步骤或 Provider 契约时。"
+  },
+  {
+    "id": "aw-contributor-guide",
+    "name": "构建与验收指南",
+    "group": "packaging_and_docs",
+    "repo_path": "contribute/zh/aw",
+    "summary": "提供源码构建与原生验收的贡献者入口。",
+    "responsibilities": [
+      "说明组件构建与组包",
+      "列出验收命令和对应范围"
+    ],
+    "key_types_or_files": [
+      "building.md",
+      "testing.md"
+    ],
+    "internal_deps": [],
+    "user_touchpoint": "需要复现源码候选版本时。",
+    "dev_touchpoint": "更改构建输入、测试命令或发行验收流程时。"
+  }
+]
