@@ -30,6 +30,10 @@ CREDENTIAL = re.compile(
     r"[A-Za-z0-9_-]{16,}|(?:AKIA|ASIA)[A-Z0-9]{16}"
 )
 CSS_URL = re.compile(r'''url\(\s*['"]?([^'")]+?)['"]?\s*\)|@import\s+['"]([^'"]+)['"]''', re.I)
+PUBLIC_STYLE = re.compile(
+    r"实机(?:功能验收|验证)|测试版\s*BPF-LSM|未运行\s*真实模型|仍需\s*独立验收|"
+    r"需要\s*分别评估|评审\s*方案|2026\s*年\s*12\s*月|11\s*月\s*28\s*日", re.I
+)
 
 
 def require(condition, message):
@@ -42,19 +46,31 @@ def css_refs(value):
 
 
 class References(HTMLParser):
-    def __init__(self):
+    def __init__(self, page):
         super().__init__()
+        self.page = page
         self.ids = []
         self.links = []
+        self.external_links = 0
         self.style = False
 
     def handle_starttag(self, tag, attrs):
         self.style = tag == "style"
+        attributes = dict(attrs)
         for key, value in attrs:
             if value is None:
                 continue
             if key == "id":
                 self.ids.append(value)
+            if tag == "a" and key == "href":
+                require(not re.fullmatch(r"#reference-\d+", value), f"{self.page}: indirect source link {value}")
+                url = urlsplit(value)
+                if url.scheme in ("https", "http"):
+                    require(url.hostname and not url.username and attributes.get("target") == "_blank" and
+                            {"noopener", "noreferrer"} <= set((attributes.get("rel") or "").split()),
+                            f"{self.page}: invalid external link {value!r}")
+                    self.external_links += 1
+                    continue
             if key in ("href", "src", "poster", "action", "formaction", "xlink:href") or (key == "data" and tag == "object"):
                 self.links.append(value)
             if key == "srcset":
@@ -86,22 +102,26 @@ def privacy():
         for n, line in enumerate(data.decode("utf-8").splitlines(), 1):
             require(not PRIVATE.search(line), f"Private reference: {relative}:{n}")
             require(not CREDENTIAL.search(line), f"Credential pattern: {relative}:{n}")
+            if relative.parts[0] in {"site", "content"} and (match := PUBLIC_STYLE.search(line)):
+                raise ValueError(f"Public wording: {relative}:{n}: {match[0]}")
         scanned["text_files"] += 1
     return scanned
 
 
 def check_links():
     refs = defaultdict(list)
+    counts = Counter()
     ids = {}
     pages = sorted(SITE.rglob("*.html"))
     require(bool(pages) and (SITE / "index.html").is_file(), "Run build.py first")
     for path in sorted(SITE.rglob("*")):
         if path.suffix == ".html":
-            parser = References()
+            parser = References(path.relative_to(SITE))
             parser.feed(path.read_text(encoding="utf-8"))
             parser.close()
             anchors = parser.ids
             refs[path].extend(parser.links)
+            counts["external_links"] += parser.external_links
         elif path.suffix == ".svg":
             root = ET.parse(path).getroot()
             anchors = []
@@ -121,7 +141,6 @@ def check_links():
             continue
         require(len(anchors) == len(set(anchors)), f"{path.name}: duplicate ID")
         ids[path] = set(anchors)
-    counts = Counter()
     for path, urls in refs.items():
         for url in urls:
             parsed = urlsplit(url)

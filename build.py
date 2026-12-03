@@ -1,4 +1,4 @@
-"""Compile the local handbook. All output URLs are relative to the referring page."""
+"""Compile the handbook with relative links between local pages and assets."""
 import json
 from pathlib import Path
 import re
@@ -117,6 +117,17 @@ def preview(roles):
 <div class="role-notes" aria-live="polite">{notes}</div></section>'''
 
 
+def task_section(tasks, prefix):
+    if not tasks:
+        return ""
+    cards = []
+    for task in tasks:
+        label = f'<strong>{e(task["title"])}{icon("arrow")}</strong><span>{e(task["description"])}</span>'
+        cards.append(link(prefix + task["href"], label, "task-card"))
+    return ('<section class="home-section" aria-labelledby="task-heading"><h2 id="task-heading">按任务快速进入</h2>'
+            f'<div class="task-grid">{"".join(cards)}</div></section>')
+
+
 def homepage(overview, tracks, routes):
     hero = overview["hero"]
     title = e(hero["title"]).replace("\n", "<br>")
@@ -135,6 +146,7 @@ def homepage(overview, tracks, routes):
                      f'{link("./" + routes[section["entry"]], e(section["action"]) + " →", "track-link")}</section>')
     return f'''<div class="hero"><div class="hero-copy"><span class="eyebrow"><span class="dot"></span> 运行时策略工程手册 <i>/</i> v{e(hero["version"])}</span>
 <h1>{title}</h1><p>{e(hero["summary"])}</p><div class="actions">{"".join(buttons)}</div></div>{preview(overview["roles"])}</div>
+{task_section(overview.get("tasks"), "./")}
 <section class="home-section"><h2>核心能力</h2><div class="metrics">{"".join(stats)}</div></section>
 <section class="home-section"><h2>选择阅读路线</h2><div class="tracks">{"".join(paths)}</div></section>'''
 
@@ -207,8 +219,9 @@ def build():
     for section in overview["perspectives"]:
         key = section["id"]
         posts = tracks[key]
-        extra = ""
-        if key == "dev":
+        if key == "user":
+            extra = task_section(overview.get("tasks"), "../")
+        else:
             extra = '<div class="actions">' + link("../architecture.html", icon("layers") + "架构图集", "button") + link("../crates.html", icon("box") + "Crate 目录", "button") + '</div>'
         intro = heading(section["title"], "快速上手与场景配置" if key == "user" else "架构拓扑与底层原理", section["description"])
         pages[f"{key}/index.html"] = (section["title"], intro + extra + '<div class="contents">' + route_list(posts, "../", True) + '</div>', key)

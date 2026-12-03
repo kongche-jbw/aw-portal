@@ -1,8 +1,8 @@
 ---json
 {
   "slug": "provider-protocol-and-host",
-  "title": "Provider 协议、输入摘要与有界执行",
-  "summary": "以仓内工具策略示例为线索，实现三种 stdio 方法，分清策略阻断与程序故障，并理解持续防护为什么需要独立的回执。",
+  "title": "用标准流实现 AW Provider",
+  "summary": "一个可运行的工具策略串起三种协议方法、输入摘要和进程组清理，并说明跨容器持续规则需要怎样的生命周期。",
   "order": 3,
   "tags": [
     "Provider",
@@ -24,84 +24,112 @@
 }
 ---
 
-一个 Provider 判断工具必须停止，正确结果是正常退出并返回一条 `block` 效果。如果它崩溃，即使 stdout 留着同样的 JSON，Host 也会把这一步记为执行故障。区分这两种情况，是理解 `aw-provider/v1alpha1` 的起点。
+在 AW 中，拒绝一次工具调用可以是 Provider 的正常返回。Host 收到退出码 0 和经过校验的 `block` 效果后，框架在派发前拦下工具。如果 Provider 写完同一段 JSON 随后崩溃，Host 会记录执行错误，交给该步骤的 `on_error` 处理。进程是否完成协议交换，与工具是否获准执行，分别由退出状态和协议内容表达。
 
-![从事件进入 Host 到执行点采纳决定](../diagrams/02-call-lifecycle.svg)
+![Host 如何将策略结果送回框架执行点](../diagrams/02-call-lifecycle.svg)
 
-## 一次进程调用交换一个 JSON 对象
+## 标准流上的一次交换
 
-`aw-host` 从配置的 `transport.argv` 拆出首项程序和剩余参数，生成 `CommandSpec`。Linux 执行层用 `Command::new`、`args`、`current_dir`、`env_clear` 和 `envs` 建立明确的运行环境。参数按数组项传递，Host 不做 shell 的变量替换、通配或管道展开。当前结构化 Provider 的准入传输为 `stdio`、位置为 `agent`。
+对于 `aw-provider/v1alpha1`，Host 从 `transport.argv` 取出可执行文件和参数，按数组项直接启动命令。每个进程处理一个方法。Host 向 stdin 写入完整请求并关闭写端，同时读取 stdout 和 stderr。Provider 在 stdout 写一个 JSON 对象，日志写 stderr。两个输出流分别计量，协议消息本身也有大小和嵌套深度上限。
 
-Host 每次启动一个进程，向 stdin 写入一个请求后关闭写端，同时读取 stdout 和 stderr。stdout 只容纳一个 JSON 回包，尾随换行可用，日志走有独立限额的 stderr。`aw_provider::Protocol` 在边界检查消息大小（最多 1 MiB）、深度（最多 32）、重复键、未知公共字段和方法约束。退出成功、完整写入、响应关联和效果检查均成立，才会产生候选结果。
+Host 为事件选择调用方截止时间和事件预算中较早的一个，每次调用 Provider 又受其 `timeout_ms` 限制。Linux 执行层通过非阻塞管道推进读写，检查取消状态，并将子进程置于独立进程组。管道交换因超时、取消等原因中断时，结构化 Provider 先收到 `SIGTERM`，可在短暂宽限期内收尾。最后执行层向组发送 `SIGKILL` 清理组内剩余进程，确认组内执行已停止，再回收直接子进程。这样，即使一个包装程序派生了子进程，Host 也有明确的清理对象。
 
-## 从零实现普通 Hook Provider
+## 用 Python 写一个工具策略
 
-实现者可以选择任何能处理标准流与 JSON 的语言。仓内 `policy.rs` 是可运行的参考：私有配置只接受 `blocked_tools` 字符串数组，对匹配的原生工具名返回阻断。三个方法使用相同的公共字段，每次进程启动只处理一个方法。
+下面的程序只依赖 Python 标准库。它暴露一个 `check` 操作，在 `tool.before` 按工具的标准名匹配私有配置 `blocked_tool`。将代码保存为 `policy.py`，Host 即可分别启动它来发现能力、校验配置和执行策略。
 
-1. **声明能力。** 读到 `describe`，返回实际实现的操作、事件和效果。以下是仓内示例使用的操作，配上可直接送入 stdin 的请求。
+```python
+import json
+import sys
 
-```json
-{"api_version":"aw-provider/v1alpha1","request_id":"r1","method":"describe"}
+VERSION = "aw-provider/v1alpha1"
+OPERATION = {"name": "check", "events": ["tool.before"], "effects": ["block"]}
+
+
+def handle(request):
+    if request["api_version"] != VERSION:
+        raise ValueError("unsupported API version")
+    method = request["method"]
+    if method == "describe":
+        return {"status": "ok", "operations": [OPERATION]}
+
+    config = request["config"]
+    if not isinstance(config, dict) or set(config) != {"blocked_tool"}:
+        return {"status": "error", "error_code": "invalid_config"}
+    tool = config["blocked_tool"]
+    if not isinstance(tool, str) or not tool:
+        return {"status": "error", "error_code": "invalid_config"}
+    if method == "validate_config":
+        return {"status": "ok"}
+
+    if method != "invoke" or request["operation"] != "check":
+        return {"status": "error", "error_code": "unsupported_operation"}
+    if request["event"]["name"] != "tool.before":
+        return {"status": "error", "error_code": "unsupported_operation"}
+    effects = []
+    if request["event"]["tool"]["name"] == tool:
+        if "block" not in request["allowed_effects"]:
+            return {"status": "error", "error_code": "block_not_admitted"}
+        effects.append({"type": "block", "reason_code": "tool_policy"})
+    return {"status": "ok", "input_digest": request["input_digest"], "effects": effects}
+
+
+def main():
+    limit = 1 << 20
+    data = sys.stdin.buffer.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("request too large")
+    request = json.loads(data)
+    response = handle(request)
+    response.update(api_version=VERSION, request_id=request["request_id"])
+    print(json.dumps(response))
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-```json
-{"api_version":"aw-provider/v1alpha1","request_id":"r1","status":"ok",
- "operations":[{"name":"check","events":["tool.before","tool.after"],"effects":["observe","block"]}]}
-```
-
-2. **校验私有配置。** 对下面的请求核对字段、类型和数组元素。成功回包只需要 `api_version`、原 `request_id` 和 `status:"ok"`。失败返回 `status:"error"` 和稳定的 `error_code`，例如 `invalid_config`。Host 保存它实际送验的配置，供本次准入比对。
-
-```json
-{"api_version":"aw-provider/v1alpha1","request_id":"r2","method":"validate_config",
- "config":{"blocked_tools":["FileDelete"]}}
-```
-
-3. **评估一次调用。** `invoke` 同时给出 `operation`、当前 `config`、`event`、`config_revision`、剩余 `budget_ms`、`allowed_effects` 及 `input_digest`。示例在 `tool.before` 比较 `event.tool.native_name`，命中且允许阻断时返回下面的 `effects` 值，未命中则返回空数组。成功回包还需原样复制该请求的 `input_digest` 和 `request_id`。若操作确需阻断却未获该效果，示例返回方法错误 `block_not_admitted`。
-
-```json
-[{"type":"block","reason_code":"tool_policy"}]
-```
-
-用任意语言移植时，可以先对照两份 schema，实现一个有界输入读取器、拒绝重复键的解码器和三个方法分支。将可执行程序与参数逐项写入 `transport.argv`，配置明确选择 `aw-provider/v1alpha1` 和操作 `check`。联调先检验合法、非法配置，再分别用命中和未命中的工具走真实执行点。观察命中项未派发、未命中项正常返回，可区分“Provider 回了 block”和“框架采纳了 block”。在仓库根目录可先用以下命令核对参考实现的第一个回包：
+可以先从标准输入发一个发现请求。stdout 中应有相同的 `request_id`，以及声明支持 `tool.before` 和 `block` 的 `check` 操作。
 
 ```sh
 printf '%s\n' '{"api_version":"aw-provider/v1alpha1","request_id":"r1","method":"describe"}' |
-  cargo run --quiet --manifest-path src/aw/Cargo.toml -p aw-provider --example policy
+  python3 policy.py
 ```
 
-## input_digest 绑定哪一份输入
+部署时把 Python 解释器与脚本的实际路径分别填入 `transport.argv`，选择 `stdio`、位置 `agent` 和协议 `aw-provider/v1alpha1`。例如私有配置取 `{"blocked_tool":"write"}`，在 `tool.before` 的步骤中选用 `check` 并声明效果 `block`。`validate_config` 接受这个字符串配置。正式调用时，工具名为 `write` 就返回一个阻断效果，其他工具返回空效果数组。两种结果的退出码都是 0。显式的 `status: error` 表示方法失败，非零退出、超时、响应不完整或协议校验失败则使这次交换失败。
 
-`Protocol::bind_invocation` 只接受无摘要的本地 `invoke` 对象。它先校验并投影保留的工具原始 JSON，`binding` 再移除顶层 `input_digest`，对整个请求值的 `serde_json::to_vec` 编码计算 SHA-256，以 `sha256:` 加小写十六进制写回。最后再走 `parse_request` 校验形状及绑定。哈希覆盖操作、请求 ID、配置版本、预算、获准效果、私有配置、事件，以及实际随请求发送的可选身份 `binding`。`raw_input_json` 存在时也在该域内，`wire_bytes` 可用已检查的原始 JSON token 发送参数，保留数值表达。
+## 改参之后重新计算 input_digest
 
-Provider 在回包中原样回显摘要，Host 将它和请求 ID 与自己保存的请求比较。回显只证明结果对应这份请求，不能充当签名或跨执行者许可。`replace_input` 必须是该回包唯一的效果；提交了新参数，后续针对新参数的步骤会构建新的请求并重新绑定。旧响应不能作为新请求的回包，单次人工审批还要遵循 Service 保存的调用快照和改写交接顺序。签发并跨进程核销通用执行许可属于后续设计。
+`request_id` 关联一次交换，`input_digest` 进一步绑定该交换的输入。`Protocol::bind_invocation` 接收尚无摘要的 `invoke` 对象。如果工具带有 `raw_input_json`，协议层先解析这段文本，与结构化的 `tool.input` 比对，并按线上接收端会读到的值投影参数。
 
-## 两套时限与三种结果
+随后，协议层对去除顶层 `input_digest` 的整个请求做 `serde_json::to_vec` 编码，计算 SHA-256，将带 `sha256:` 前缀的十六进制结果写回。操作名、请求 ID、配置版本、预算、获准效果、私有配置和事件都在摘要范围内。发送的事件含原始参数文本时，该文本也在范围内。
 
-Host 取调用方截止时间和事件预算的较早者作为整个事件的期限，每次 Provider 交换再与该 Provider 的 `timeout_ms` 取较早者。构造请求、读写管道及验证响应都会消耗时间。`aw-exec` 以非阻塞管道分批推进读写，分别限制 stdout 和 stderr，检查取消标记。它为子进程建立独立进程组，结构化协议失败时 `run_cooperative` 给包装程序最多 250 ms 处理终止通知，随后强制清理并用单独的一秒预算核验进程组。这个清理时间要计入调用方观测到的总耗时。
+成功的 `invoke` 回包回显原请求的摘要。Host 先比对请求 ID 和摘要，再检查效果是否适用于事件、是否经过准入。若唯一效果是 `replace_input`，Host 保留替换值及其精确 JSON，供 Adapter 交接新参数。后续步骤基于更新后的参数构造自己的请求，重新计算摘要。于是先前的响应只会匹配改写前那次调用。
 
-| 子进程与协议结果 | Host 解释 |
+## 跨容器的持续绑定
+
+![业务容器与服务端的身份及持续绑定设计](../diagrams/04-trust-and-evolution.svg)
+
+跨容器时，一条持续生效的规则可能覆盖进程树，也可能覆盖整个容器。单次 Hook 的处理结果只对应一个事件。面向这类场景，`v1alpha2` 的演进设计把配置归属、实例及启动代次、会话和工具调用分层放入请求，同时记录身份的来源，例如平台确认、AW 对端核验或业务自报。这样服务端可以按某一层身份安装规则，并保留更细的调用信息供审计。
+
+这一设计让业务容器经 Unix 套接字提交语义请求，配置通过符号 ID 选择操作。服务端按自己的 Provider 清单解析实际程序、参数和环境。对于寿命超出一次调用的规则，协议用三个操作管理绑定。
+
+| 操作 | 状态变化 |
 | --- | --- |
-| 退出 0，`status: ok`，关联和效果合法 | 接收策略结果。有效 `block` 可终止派发；空效果表示该步骤未请求动作。 |
-| 退出 0，`status: error`，关联及错误码合法 | 方法失败，按配置处理故障。 |
-| 非零退出、超时、取消、输出超限、输入未写完或协议校验失败 | 无可采纳的策略回包。执行层保存相应失败原因，由上层走对应故障或取消路径。 |
+| `ensure` | 用实例、启动代次和幂等键请求绑定，列出期望保护的对象、操作和范围。重试指向同一绑定。 |
+| `query` | 查询绑定标识、后端代次及实际覆盖范围。例如，期望覆盖整个容器时，服务端可以据回执识别只覆盖进程树的情况。 |
+| `release` | 按绑定的所有者和代次撤销规则，旧实例关闭时只清理自己的绑定。 |
 
-## v1alpha2 与持续防护的设计边界
-
-![规划中的分层身份、信任域与持续防护](../diagrams/04-trust-and-evolution.svg)
-
-本节是架构评审方案。上述主线 Hook Provider 仍使用 `v1alpha1`。方案拟一次切换到 `aw-provider/v1alpha2`，将配置归属、实例与启动代次、会话、工具调用放入同一信封，并标记平台确认、AW 对端核验、业务自报或未知。业务容器只访问窄语义 UDS，管理端点、管理凭据与特权 Provider 注册表留在服务域。部署配置按符号 ID 引用获准操作；特权程序的路径、参数和环境由服务侧只读清单决定。
-
-持续规则比单次 Hook 活得更久。拟议的 `ensure` 按实例、代次和幂等键建立绑定，请求指定覆盖对象、受控操作和边界；`query` 核验实际覆盖、绑定标识与后端代次；`release` 只释放所属代次和责任方的绑定。如果业务要求整个容器，Provider 只确认进程树，范围比较就会暴露缺口。超时后先查询同一绑定，切换时先确认新绑定已接管，再释放旧绑定。这样才能回答“规则此刻覆盖哪里”；一次 `session.start` 的成功回包只记录那次事件处理。
+安装请求超时后，可先按同一标识查询后端状态。进程换代时，则先确认新绑定已经覆盖预期对象，再释放旧绑定。
 
 ## 源码索引
 
-- 请求 schema · [src/aw/crates/aw-provider/schemas/request-v1alpha1.schema.json](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-provider/schemas/request-v1alpha1.schema.json)
-- 响应 schema · [src/aw/crates/aw-provider/schemas/response-v1alpha1.schema.json](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-provider/schemas/response-v1alpha1.schema.json)
-- 可运行的阻断策略 · [src/aw/crates/aw-provider/examples/policy.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-provider/examples/policy.rs)
-- 协议校验与摘要 · [src/aw/crates/aw-provider/src/protocol.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-provider/src/protocol.rs)
-- 参数 token 投影 · [src/aw/crates/aw-provider/src/exact_input.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-provider/src/exact_input.rs)
-- 事件与步骤预算 · [src/aw/crates/aw-host/src/event.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-host/src/event.rs)
-- 交换及失败分类 · [src/aw/crates/aw-host/src/transport.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-host/src/transport.rs)
-- 清理合同 · [src/aw/crates/aw-exec/src/lib.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-exec/src/lib.rs)
-- 非阻塞管道 · [src/aw/crates/aw-exec/src/linux.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-exec/src/linux.rs)
-- 启动参数与进程组 · [src/aw/crates/aw-exec/src/linux/child.rs](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-exec/src/linux/child.rs)
+- [请求 schema](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-provider/schemas/request-v1alpha1.schema.json)
+- [响应 schema](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-provider/schemas/response-v1alpha1.schema.json)
+- [使用 Rust 协议解析器的策略示例](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-provider/examples/policy.rs)
+- [请求绑定与响应校验](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-provider/src/protocol.rs)
+- [精确 JSON 参数的解析与发送](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-provider/src/exact_input.rs)
+- [事件预算与替换参数](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-host/src/event.rs)
+- [Host 的交换与错误处理](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-host/src/transport.rs)
+- [非阻塞管道与清理顺序](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-exec/src/linux.rs)
+- [进程组的创建与回收](https://github.com/agentic-os-org/ANOLISA/blob/main/src/aw/crates/aw-exec/src/linux/child.rs)

@@ -3,16 +3,15 @@
   "site_subtitle": "Agentic Warden · 统一 Hook 挂载、运行时身份核验与通用策略组装引擎",
   "baseline": {
     "repo": "agentic-os-org/ANOLISA",
-    "git_ref": "up/main",
+    "git_ref": "main",
     "commit": "c5d921760",
     "version": "0.2.3+"
   },
-  "repo_read_rule": "Read the pinned mainline tree with git show <commit>:<path> and git ls-tree -r <commit> <dir>. Preserve the current worktree and branch.",
   "sanitization_rules": [
-    "Public materials must omit internal domains, internal change request numbers, SSH hostnames, private host addresses and personal absolute paths.",
-    "Reference source paths cleanly as repo-relative paths such as `src/aw/crates/aw-service/src/runtime/process.rs` or GitHub `agentic-os-org/ANOLISA` links at `c5d921760`."
+    "引用源码时使用仓库相对路径或公开的 GitHub 链接。",
+    "仅发布公开地址、账号示例和合成数据。"
   ],
-  "markdown_frontmatter_format": "Each .md file begins with a JSON block fenced by `---json` and `---` on their own lines, containing: {\"slug\": \"...\", \"title\": \"...\", \"summary\": \"...\", \"perspective\": \"user|dev\", \"order\": 1, \"tags\": [...], \"reading_minutes\": 8, \"related_crates\": [...], \"diagrams\": [...] } followed by standard GitHub-flavored Markdown.",
+  "markdown_frontmatter_format": "文章以独占一行的 ---json 开始，以独占一行的 --- 结束元数据。字段和示例见 README.md。",
   "diagrams": {
     "01-positioning-arch.svg": "AW 核心定位与分层组装全貌（User/Platform -> Adapter/SDK -> AW Service -> Core/Host -> Exec -> Provider）",
     "02-call-lifecycle.svg": "一次工具调用的完整策略流水线与生命周期（离线准入 -> PID/Descriptor 挂载 -> 事件捕获 -> 摘要绑定与多步裁决 -> 审批/改写/阻断 -> 审计）",

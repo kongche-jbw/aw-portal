@@ -55,11 +55,10 @@ class Markdown:
             elif m.group("url"):
                 name, url = m["label"], m["url"]
                 if url.startswith(("https://", "http://")):
-                    number = self.sources.setdefault(url, len(self.sources) + 1)
-                    dest = f"#reference-{number}"
+                    self.sources.setdefault(url, len(self.sources) + 1)
+                    parts.append(f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{self.inline(name)}</a>')
                 else:
-                    dest = self.destination(url)
-                parts.append(f'<a href="{escape(dest)}">{self.inline(name)}</a>')
+                    parts.append(f'<a href="{escape(self.destination(url))}">{self.inline(name)}</a>')
             elif m.group("strong"):
                 parts.append(f'<strong>{self.inline(m["strong"])}</strong>')
             else:

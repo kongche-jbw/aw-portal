@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 930" role="img" aria-labelledby="04-trust-and-evolution-title 04-trust-and-evolution-desc" lang="zh-CN" font-family="'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif">
   <title id="04-trust-and-evolution-title">从工具线程归属到双容器部署</title>
-  <desc id="04-trust-and-evolution-desc">身份由配置、实例、会话和调用逐层关联。线程信标适用于可信宿主，跨容器归属需平台提供证据。</desc>
+  <desc id="04-trust-and-evolution-desc">AW 将工具调用关联到会话、实例及其配置。可信宿主通过线程信标标记会话，跨容器部署由平台确认实例归属。</desc>
   <defs>
     <marker id="04-trust-and-evolution-tip-526d82" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#526d82" stroke-width="1.8" stroke-linejoin="round" />
@@ -13,18 +13,18 @@
   <rect x="0" y="0" width="1200" height="930" rx="0" fill="#f8fafb" stroke="none" />
   <rect x="40" y="38" width="6" height="40" rx="3" fill="#155d4e" stroke="none" />
   <text x="64" y="70" fill="#152a3e" font-size="34" font-weight="700" text-anchor="start">从工具线程归属到双容器部署</text>
-  <text x="64" y="110" fill="#43596c" font-size="19" font-weight="400" text-anchor="start">身份由配置、实例、会话和调用逐层关联。线程信标适用于可信宿主，跨容器归属需平台提供证据。</text>
+  <text x="64" y="110" fill="#43596c" font-size="19" font-weight="400" text-anchor="start">AW 将工具调用关联到会话、实例及其配置。可信宿主通过线程信标标记会话，跨容器部署由平台确认实例归属。</text>
   <line x1="40" y1="138" x2="1160" y2="138" stroke="#d5dfe4" />
   <g data-role="card">
     <rect x="48" y="161" width="254" height="110" rx="12" fill="#f0edf9" stroke="#cec6e6" />
     <text x="68" y="193" fill="#58427e" font-size="22" font-weight="700" text-anchor="start">配置归属</text>
-    <text x="68" y="225" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">服务 / 配置所有者</text>
-    <text x="68" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">多租户映射由平台确认</text>
+    <text x="68" y="225" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">服务及其配置所有者</text>
+    <text x="68" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">平台确认租户映射</text>
   </g>
   <g data-role="card">
     <rect x="330" y="161" width="254" height="110" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
     <text x="350" y="193" fill="#284d83" font-size="22" font-weight="700" text-anchor="start">Agent 实例</text>
-    <text x="350" y="225" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">受管对象与启动代次</text>
+    <text x="350" y="225" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">受管进程及其启动代次</text>
     <text x="350" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">AW 核验对端进程身份</text>
   </g>
   <path d="M 302 215 H 327" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
@@ -32,69 +32,70 @@
     <rect x="612" y="161" width="254" height="110" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
     <text x="632" y="193" fill="#155d4e" font-size="22" font-weight="700" text-anchor="start">会话</text>
     <text x="632" y="225" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">实例内的原生会话 ID</text>
-    <text x="632" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">与活跃 Task 关联</text>
+    <text x="632" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">关联当前任务</text>
   </g>
   <path d="M 584 215 H 609" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
   <g data-role="card">
     <rect x="894" y="161" width="254" height="110" rx="12" fill="#fcf2dd" stroke="#e7d0a2" />
     <text x="914" y="193" fill="#77531c" font-size="22" font-weight="700" text-anchor="start">工具调用</text>
     <text x="914" y="225" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">调用 ID、工具与参数</text>
-    <text x="914" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">证据以执行点可见范围为限</text>
+    <text x="914" y="251" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">执行点记录可见的调用信息</text>
   </g>
   <path d="M 866 215 H 891" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
-  <text x="48" y="309" fill="#43596c" font-size="18" font-weight="400" text-anchor="start">证据来源    平台确认  /  AW 对端核验  /  业务自报  /  未知</text>
+  <text x="48" y="309" fill="#43596c" font-size="18" font-weight="400" text-anchor="start">归属依据    平台确认  /  AW 核验对端  /  业务自报  /  来源未知</text>
   <rect x="48" y="338" width="534" height="540" rx="16" fill="#ffffff" stroke="#cfdae1" />
   <rect x="610" y="338" width="542" height="540" rx="16" fill="#ffffff" stroke="#cfdae1" />
-  <text x="68" y="379" fill="#155d4e" font-size="22" font-weight="700" text-anchor="start">主线实现 · 可信宿主内的工具归属</text>
-  <text x="630" y="379" fill="#58427e" font-size="22" font-weight="700" text-anchor="start">评审方案 · agent + osharness</text>
+  <text x="68" y="379" fill="#155d4e" font-size="22" font-weight="700" text-anchor="start">可信宿主内的工具归属</text>
+  <text x="630" y="379" fill="#58427e" font-size="22" font-weight="700" text-anchor="start">跨容器旁路演进 · agent + osharness</text>
   <g data-role="card">
     <rect x="68" y="406" width="494" height="94" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
-    <text x="88" y="438" fill="#155d4e" font-size="20" font-weight="700" text-anchor="start">SDK 在实际执行线程入槽</text>
-    <text x="88" y="470" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">活跃 Task 与会话注册表匹配后，设置工具角色。</text>
+    <text x="88" y="438" fill="#155d4e" font-size="20" font-weight="700" text-anchor="start">SDK 为工具执行线程登记会话</text>
+    <text x="88" y="470" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">SDK 核对当前任务和会话注册表，再写入工具角色。</text>
   </g>
   <path d="M 308 500 V 535" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
   <g data-role="card">
     <rect x="68" y="538" width="494" height="128" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
-    <text x="88" y="570" fill="#284d83" font-size="20" font-weight="700" text-anchor="start">Linux TID · 可 mmap 的共享槽位</text>
-    <text x="88" y="602" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">按 tid % 1024 定位，以 pid_tgid 核对 owner。</text>
+    <text x="88" y="570" fill="#284d83" font-size="20" font-weight="700" text-anchor="start">Linux TID 与共享内存槽位</text>
+    <text x="88" y="602" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">用 tid % 1024 定位槽位，用 pid_tgid 核对 owner。</text>
     <text x="88" y="628" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">16 字节槽保存 owner、会话槽号与角色。</text>
   </g>
   <path d="M 308 666 V 700" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
   <g data-role="card">
     <rect x="68" y="703" width="494" height="102" rx="12" fill="#e4f4ed" stroke="#b2d8c8" />
-    <text x="88" y="735" fill="#155d4e" font-size="20" font-weight="700" text-anchor="start">消费与退出</text>
-    <text x="88" y="767" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">消费者核对 owner，退出时先清 state，再释放 owner。</text>
+    <text x="88" y="735" fill="#155d4e" font-size="20" font-weight="700" text-anchor="start">读取与释放槽位</text>
+    <text x="88" y="767" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">读取方核对 owner。内核可在创建子进程时复制会话标记。</text>
+    <text x="88" y="793" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">工具调用结束时，SDK 先清 state，再释放 owner。</text>
   </g>
-  <text x="68" y="832" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">线程入槽冲突时拒绝进入受保护工具。</text>
-  <text x="68" y="860" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">Node 同步工具可用，libuv 异步文件 I/O 需另验。</text>
+  <text x="68" y="832" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">槽位冲突时，SDK 阻止调用受保护工具。</text>
+  <text x="68" y="860" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">支持 Python 协程/池线程与 Node 同步调用及子进程继承。</text>
   <g data-role="card">
     <rect x="630" y="406" width="502" height="94" rx="12" fill="#f0edf9" stroke="#cec6e6" />
     <text x="650" y="438" fill="#58427e" font-size="20" font-weight="700" text-anchor="start">部署平台确认容器与代次</text>
-    <text x="650" y="470" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">向受信侧交付目标引用并管理启动门控。</text>
+    <text x="650" y="470" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">向可信侧传递目标进程引用，控制启动时机。</text>
   </g>
   <path d="M 1010 500 V 534" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
   <g data-role="card">
     <rect x="630" y="538" width="182" height="146" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
     <text x="650" y="570" fill="#284d83" font-size="20" font-weight="700" text-anchor="start">agent</text>
     <text x="650" y="602" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">业务进程</text>
-    <text x="650" y="628" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">回调上报语义</text>
+    <text x="650" y="628" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">上报 Hook 事件</text>
   </g>
   <g data-role="card">
     <rect x="926" y="538" width="206" height="146" rx="12" fill="#f0edf9" stroke="#cec6e6" />
     <text x="946" y="570" fill="#58427e" font-size="20" font-weight="700" text-anchor="start">osharness</text>
     <text x="946" y="602" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">AW Service</text>
-    <text x="946" y="628" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">核验真实对端</text>
+    <text x="946" y="628" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">核验对端进程</text>
   </g>
-  <text x="868" y="597" fill="#58427e" font-size="15" font-weight="700" text-anchor="middle">窄语义 UDS</text>
+  <text x="868" y="597" fill="#58427e" font-size="15" font-weight="700" text-anchor="middle">事件套接字</text>
   <path d="M 812 615 H 923" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
   <text x="868" y="648" fill="#43596c" font-size="15" font-weight="400" text-anchor="middle">专用共享卷</text>
   <path d="M 1010 684 V 700" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#04-trust-and-evolution-tip-526d82)" />
   <g data-role="card">
     <rect x="630" y="703" width="502" height="102" rx="12" fill="#f0edf9" stroke="#cec6e6" />
-    <text x="650" y="735" fill="#58427e" font-size="20" font-weight="700" text-anchor="start">可信侧编排持续防护</text>
-    <text x="650" y="767" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">以 ensure / query / release 核对覆盖范围与代次。</text>
+    <text x="650" y="735" fill="#58427e" font-size="20" font-weight="700" text-anchor="start">可信侧管理防护生命周期</text>
+    <text x="650" y="767" fill="#152a3e" font-size="17" font-weight="400" text-anchor="start">通过 ensure、query 和 release 建立、查询和释放防护。</text>
   </g>
-  <text x="630" y="832" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">共享 PID 空间下核验 peer、启动时间与 cgroup。</text>
-  <text x="630" y="860" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">管理端点、策略卷和后端凭据只暴露给可信侧。</text>
-  <text x="48" y="910" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">信任边界    共享 PID 可定位进程。同进程多会话的工具归属还需要可信的执行点或独立执行者。</text>
+  <text x="630" y="832" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">在共享 PID 空间核对对端进程、启动时间和 cgroup。</text>
+  <text x="630" y="860" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">由可信侧独占管理端点、策略卷和后端凭据。</text>
+  <text x="48" y="910" fill="#43596c" font-size="17" font-weight="400" text-anchor="start">共享 PID 空间可定位进程。同一进程内的多个会话，由可信执行点或独立执行者区分工具归属。</text>
 </svg>

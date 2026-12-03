@@ -1,54 +1,73 @@
 ---json
 {
   "slug": "scenarios-and-providers",
-  "title": "按工具调用选择压缩、脱敏与审批策略",
-  "summary": "从长日志、敏感报告和受限工具三个场景选择 Provider，对照十个原生适配目标，定位准入失败与结果未被采纳的原因。",
+  "title": "为工具选择压缩、脱敏、Skill 校验或审批",
+  "summary": "按工具执行前后的处理时机选择策略，查看具体配置、模型收到的结果，以及挂接和检查失败时的处理方法。",
   "perspective": "user",
   "order": 3,
-  "tags": ["Tokenless", "SecCore", "单次审批", "能力矩阵"],
-  "reading_minutes": 7,
+  "tags": ["Tokenless", "SecCore", "Skill", "单次审批"],
+  "reading_minutes": 5,
   "related_crates": ["aw-provider", "aw-adapter", "aw-host", "aw-service"],
   "diagrams": ["02-call-lifecycle.svg"]
 }
 ---
 
-压缩、脱敏和审批发生在不同的时刻。压缩要看模型最终读到了多长的文本，脱敏要看每个获准交付的位置里还剩什么，审批要看用户确认的那次操作是否按原参数执行。选择 Provider 时，先确定自己想控制哪个时刻，以及检查失败后业务该不该继续。
+要决定一次调用能否执行，在 `tool.before` 检查参数、校验 Skill 或请求批准。要改变模型读到的内容，在 `tool.after` 处理工具已经返回的结果。
 
-![工具前可改参、阻断或发起审批，工具后在获准文本槽替换结果](../diagrams/02-call-lifecycle.svg)
+![前置检查控制工具派发，后置检查处理模型将收到的结果](../diagrams/02-call-lifecycle.svg)
 
-## 长日志与敏感报告
+## 用 Tokenless 压缩长输出
 
-| 需求 | 配置与预期结果 | 用户如何确认 |
-| --- | --- | --- |
-| 构建日志太长 | 安装 Tokenless 桥接程序和匹配的 Tokenless CLI。用 `tool.after` 的 `post_tool` 请求 `replace_result`。受支持的成功文本有收益时才压缩，`on_error: report` 允许压缩失败时沿用原结果。 | 让同一工具读取一份可公开的长日志，核对模型收到的正文与原生退出状态，再用 `aw inspect --config "$config" --json` 查看 Tokenless 统计（`config` 为配置绝对路径）。 |
-| 工具参数可能含敏感信息 | 在所选工具的 `tool.before` 用 SecCore 的 `scan_tool_input` 检查参数，选用 `block` 效果及相应失败动作。扫描命令代码时，用 `scan_code` 指定语言和原生参数中的代码位置。 | 用合成样本分别触发允许和拒绝，核对拒绝调用对应的工具副作用为零。 |
-| 模型可读报告，但其中的敏感字段必须遮盖 | 对支持严格结果处理的入口配置 `scan_tool_output`、`pii.output_mode: mask`、`replace_result` 和 `on_error: withhold_result`。SecCore 扫描完整结果，检查其余字段后在可替换文本槽保留上下文、遮盖敏感片段。 | 在测试报告里放入合成敏感值，让模型读取；核对实际请求体。若无法安全交付整个结果，应观察到扣留错误。 |
+适合处理构建日志、测试输出等长文本。以 Qoder 为例，安装 Tokenless CLI 和 `aw-provider-tokenless`，按指南用 `tokenless.json` 模板生成配置。已有配置可从完整示例复制 `spec.providers.tokenless` 和 `tool.after`，把桥接程序、后端 CLI 和可写数据目录换成实际绝对路径。[安装与模板命令](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/aw/tokenless.md) · [Tokenless 完整配置](https://github.com/agentic-os-org/ANOLISA/blob/main/providers/tokenless/examples/aw.yaml)
 
-Tokenless 负责精简文本；敏感数据识别与掩码由 SecCore 后端提供。一次 `tool.after` 只接受一个产生 `replace_result` 的结构化步骤，且它必须是最后一个启用步骤。需要强制脱敏的结果应把该槽留给 SecCore。希望同时减少成本时，可在支持改参的工具前用 Tokenless 精简命令，再对工具输出走 SecCore 检查。Tokenless 自己的数据目录可能保存压缩前后的文本，配置 AW 元数据审计时也要单独核对后端留存。[Tokenless 配置与数据范围](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/user-guide/zh/aw/tokenless.md) · [SecCore 完整 PII 示例](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/providers/agent-sec-core/examples/aw.tool-pii.yaml)
+保留后置步骤的 `operation: post_tool`、`effects: [replace_result]` 和 `on_error: report`。成功的文本结果有压缩收益时，框架把精简文本交给模型。失败结果、没有收益的文本，以及压缩超时的结果均按原样交付。每条后置链只允许一个结果替换步骤，把它放在最后。需要强制脱敏的工具，把该步骤留给 SecCore。
 
-## Skill 加载与会话归属
+将 `config` 设为生成的配置绝对路径。执行下列命令后，让 Qoder 用配置覆盖的工具读取一份可公开的长日志。
 
-在 Qoder SDK、QwenPaw 或 AgentScope 的原生 `Skill` 工具上，可在 `tool.before` 调用 SecCore 的 `check_skill`；Hermes 可选择 `skill_view`。让后端管理员先授权真实 Skill 目录并完成内容评审与签名，再对已签名和修改过的测试 Skill 各调用一次。被拒绝的对象应在指令加载前停下。目录扫描与签名检查需要 V2 后端及匹配的 CLI；使用直连 daemon 模式却没有提供 CLI 时，桥接程序会从能力描述中省略 `check_skill`。[Skill 接入范围与配置](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/user-guide/zh/aw/security.md)
+```bash
+aw config validate --config "$config"
+aw run --config "$config" --agent qoder
+```
 
-多个会话共享一个进程时，SecCore 的 `bind_session` 可在 `session.start` 为当前绑定登记槽号。接入支持 `session.end` 的关闭边界时，同一操作可以停用对应记录。注册表检查工作目录、实例及绑定代次，防止恢复的会话沿用已失效的身份。工具线程发布槽号后，内核端还需安装并实际采用相应规则。会话创建记录、线程标记与文件防护结果应分别核对。[会话注册与执行线程归属](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/developer-guide/zh/aw/providers/sec-core.md)
+在另一个终端用同一绝对路径运行 `aw inspect --config "$config" --json`，查看最近的压缩步骤。用原始日志对照下一次模型请求中的工具文本，核对压缩后的正文和工具原生退出状态。若显示 `no_data`，先确认工具成功返回了文本，再检查 Tokenless 统计是否开启。
 
-## 同一次调用的改写与审批
+## 用 SecCore 遮盖敏感数据
 
-**改参。** 支持 `replace_input` 的入口可在 `tool.before` 的第一个逻辑改写步骤为当前调用提供候选参数。后续安全步骤检查改写后的参数，框架随后按原生权限执行。每条前置链只允许一个改参步骤，参与执行策略的步骤使用 `on_error: block`。OpenClaw 的既有审批插件可能已经冻结原始参数，官方模板在该入口采用阻断并建议重试；Qoder 的对应模板可在同一次调用内改写。[Tokenless 前置改写与原生权限](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/developer-guide/zh/aw/providers/tokenless.md)
+Qoder SDK 受管 worker 和 QwenPaw 受管 App 可以在向模型交付工具结果前检查整份报告。安装 SecCore 桥接程序和 CLI，连接已启动的 V2 后端。打开完整 PII 配置，替换 `transport.argv` 中的桥接程序、CLI 和 socket 路径，并填写应用启动命令。[SecCore 完整 PII 配置](https://github.com/agentic-os-org/ANOLISA/blob/main/providers/agent-sec-core/examples/aw.tool-pii.yaml) · [安全后端安装与启动](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/aw/security.md)
 
-**审批。** 对声明支持 `ask` 且能暂停派发的入口，Provider 可以在 `tool.before` 或适用的 `permission.request` 请求一次人工决定。界面应展示这次调用的工具名、完整参数和实际工作目录。AW 将请求绑定到实例、会话、调用 ID、配置版本和到期时间，应用返回 `allow_once`、`reject_once` 或 `cancelled`。单次同意仅适用于已展示的调用，改参后的请求需要重新满足许可；原生拒绝仍然生效。未准入的 `ask` 会阻断，普通 `block` 能力不能代替审批接线。[审批请求合同](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/src/aw/crates/aw-contracts/schemas/approval-request-v1alpha1.schema.json) · [Provider 效果准入](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/developer-guide/zh/aw/providers/protocol.md)
+| 在示例配置中选择 | 处理方式 |
+| --- | --- |
+| `config.pii.input_mode: block`，`tool.before` 使用 `scan_tool_input` | 参数命中规则时阻断工具。若还要检查命令正文，示例的 `scan_code` 用工具选择器和 `input_pointer` 指定命令字段。 |
+| `config.pii.output_mode: mask`，`tool.after` 使用 `scan_tool_output` 与 `effects: [observe, replace_result]` | SecCore 检查完整结果。风险位于可替换文本中时，保留上下文并遮盖敏感片段。局部遮盖后仍有风险时，整个文本槽替换成扣留提示。 |
+| `on_error: withhold_result` | 扫描超时、缺少 `summary.ruleset_id`，或其他字段中仍有无法安全交付的内容时，框架扣留整份结果，当前请求停止。 |
 
-在 Codex 0.166.0 上，配套构建的 `codex-gateway-approvals` Profile 只覆盖协作式 stdio worker 的 `exec_command` 和 `apply_patch`。应用持有已认证的 Responses 网关、固定工作目录和审批界面。普通 TUI 继续使用原生审批。独立 Qoder CLI 的命令 Hook 缺少精确绑定调用所需的信息，会拒绝需要 AW 单次审批的策略。[Codex 审批入口](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/developer-guide/zh/aw/agents/codex.md#单次工具审批) · [Qoder CLI 接入边界](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/developer-guide/zh/aw/agents/qoder.md#单次工具审批)
+从原生业务入口读取一份包含合成卡号的测试报告。在下一次模型请求中找到该工具的完整结果，确认上下文保留、卡号已遮盖。再把合成值放入工具返回的不可替换字段，确认调用方收到扣留错误，原始结果没有发给模型。如果你看不到测试请求体，记下工具名、会话和调用时间，请能查看请求的集成人员核对。[扣留错误排查](#准入与运行故障排查)
+
+## 在加载前校验 Skill
+
+Qoder SDK、QwenPaw 和 AgentScope 选择原生 `Skill` 工具，Hermes 本地聊天选择 `skill_view`。请 SecCore 管理员授权实际 Skill 目录，在 Skill Ledger 中完成内容评审和签名。使用 V2 后端和配套 CLI，直连 daemon 时也要把 CLI 的绝对路径传给桥接程序。[Skill Ledger 操作指南](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/agent-sec-core/skill-ledger.md)
+
+在 SecCore 的 Provider 配置中设置 `skill: true` 与 `mode: block`。在 `tool.before.steps` 加入 `operation: check_skill`，使用 `effects: [observe, block]` 和 `on_error: block`。在 `match.tools` 填写目标工具标识，例如 Qoder SDK 的 `native:qoder-sdk:Skill` 或 Hermes 的 `native:hermes:skill_view`。[可复制的 Skill 步骤](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/aw/security.md#加载前校验-skill)
+
+先加载已签名的测试 Skill，确认工具返回其指令。再修改测试副本中的指令，保留原签名并重新加载。第二次应在指令进入模型前被拒绝。若两次都失败，查看步骤记录中的 `failure`，检查目录权限、后端连接和签名。
+
+## 为单次工具调用请求审批
+
+协作式 Codex stdio worker 支持 AW 单次审批。普通 Codex TUI 使用原生审批。独立 Qoder CLI 的命令 Hook 不支持单次审批策略，启动时会拒绝要求 `ask` 的配置。
+
+在 Codex 0.166.0 的协作式 worker 上选择 `codex-gateway-approvals` Profile，使用已认证的 Responses 网关和固定工作目录。该入口覆盖 `exec_command` 和 `apply_patch`。把声明支持 `ask` 的 Provider 配到 `tool.before`，步骤使用 `effects: [ask]`，事件的 `approval_timeout_ms` 指定答复期限。应用通过 `onApprovalRequested` 展示工具名、完整参数和实际工作目录，网关在发布这次调用前等待 `gateToolCall` 返回。[Codex 审批接线示例](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/developer-guide/zh/aw/agents/codex.md#单次工具审批)
+
+用 `exec_command` 请求一次只读操作。先选“拒绝”，确认命令未执行。重新发起同一命令并选“仅允许这次”，按原生提示处理权限后查看结果。拒绝、取消和超时都会终止对应调用，再次请求会收到新的审批。
 
 ## 十个原生适配目标的选择表
 
-下表按**默认 Profile** 列出能力。十个目标都声明了工具前阻断和工具后文本替换。原生入口、版本与结果类型仍须匹配；例如 Codex 的替换只覆盖规定入口里交给普通模型请求的文本，通知可能仍带原文。最后两列指 `turn.stop` 和 `session.end` 的观察能力。
+十个目标的默认 Profile 都支持工具前阻断和工具后文本替换。表中列出差异，“—”表示默认 Profile 未声明该能力。严格扣留可从上方的 SecCore 受管入口接入，单次审批可从 Codex 协作式 worker 接入。[完整框架与入口矩阵](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/aw/capabilities.md)
 
-| 目标 | 工具前改参 | 轮次停止 | 会话结束 |
+| 目标 | 工具前改参 | 观察轮次停止 | 观察会话结束 |
 | --- | --- | --- | --- |
 | AgentScope | 支持 | 支持 | — |
-| Claude SDK | 支持 | 支持，可阻断 | 支持 |
-| Codex | — | 支持 | 特定临时会话入口 |
+| Claude SDK | 支持 | 支持，也可阻断 | 支持 |
+| Codex | — | 支持 | 限 `exec --ephemeral` 入口 |
 | DeepSeek Harness | — | 支持 | — |
 | Hermes | 支持 | 支持 | 支持 |
 | OpenClaw | — | 支持 | 支持 |
@@ -57,13 +76,12 @@ Tokenless 负责精简文本；敏感数据识别与掩码由 SecCore 后端提�
 | Qoder SDK | 支持 | — | 支持 |
 | QwenPaw | 支持 | 支持 | — |
 
-破折号表示默认 Profile 未声明。Codex 的临时会话结束观察限于已验证的 `exec --ephemeral` 入口。两种语言的通用 `sdk` 应用单独声明其实际调用点。选择框架时，先查具体入口能否改写、扣留或展示审批，再把对应效果写成必需策略。[完整框架与入口矩阵](https://github.com/agentic-os-org/ANOLISA/blob/c5d921760/docs/user-guide/zh/aw/capabilities.md)
-
 ## 准入与运行故障排查
 
-| 现象 | 优先核查 | 处理动作 |
-| --- | --- | --- |
-| 配置校验通过，启动时拒绝某个效果 | 对照目标、Profile 和版本，再看 Provider 的 `describe` 是否声明了该事件、操作与效果。 | 选择能兑现要求的入口；若效果仍为业务必需，应保留准入失败。将已启用步骤改为 `required: false` 不能补上能力。 |
-| 按 PID 连接超时，或同一 PID 对应多个监听 | 检查应用与 AW 是否同一 Linux 用户、SDK 是否已预加载，以及 PID 是否属于 SDK 宿主。 | 用 `aw instance list --config aw.yaml` 查已发布监听；存在多个时通过 `aw connect --config aw.yaml --sdk-instance ID` 选中准确实例。 |
-| MCP 预加载在发出请求前中止 | 对照 SDK 与客户端版本、解释器、ESM 加载方式和方法指纹；确认部署使用同一份配置。 | 恢复到已验证的客户端组合，配置变化后重新编译 Descriptor，并在新的私有目录重新 setup。 |
-| 工具已执行，但调用方只收到扣留错误 | 检查严格输出步骤的后端响应、结果结构和执行时限。例如掩码所需的 `summary.ruleset_id` 缺失会导致检查失败。 | 修复后端或支持的文本映射，用只读工具复验。原调用已发生的副作用要单独核对，避免直接重试写操作。 |
+| 看到的现象 | 处理方法 |
+| --- | --- |
+| 配置通过校验，启动时拒绝某个效果 | 对照目标、启动方式和 Profile，再检查 Provider 的 `describe` 是否声明该事件、操作和效果。选择同时满足要求的入口与 Provider 后重新启动。 |
+| Qoder 已运行，找不到最近步骤 | 查看 `service.state`。显示 `offline` 时，核对两个终端是否同一用户、同一配置，并保持 Qoder 运行。服务在线时，确认 Qoder 实际使用了读取工具，再连续读取两个文件并立即查看记录。 |
+| 按 PID 挂接超时，或发现多个 SDK 实例 | 在应用所属用户下运行 `aw instance list --config "$config"`。没有监听时，用 setup 返回的环境重启应用。已有监听时查看连接状态，同一 PID 有多个实例时，以列表中的 ID 运行 `aw connect --config "$config" --sdk-instance "$application_id"`。 |
+| MCP 应用在首次调用前报版本或方法指纹不匹配 | 对照[客户端版本和加载方式](02-quickstart.md#接入已有-mcp-客户端)。恢复匹配的解释器或 Node.js ESM 入口。配置或内置 Profile 变化后，换一个私有目录重新 setup 并启动应用。 |
+| 工具已经执行，调用方收到结果扣留错误 | 查看 `scan_tool_output` 步骤的故障、后端响应和返回结构。遇到 `missing_ruleset_id`，使用返回 `summary.ruleset_id` 的 V2 后端，再用只读操作复查。若原工具会写入数据，先查业务记录确定写入状态，再决定是否重试。 |

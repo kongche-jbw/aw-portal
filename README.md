@@ -2,33 +2,29 @@
 
 [阅读线上专栏](https://kongche-jbw.github.io/aw-portal/) · [GitHub 源码仓库](https://github.com/kongche-jbw/aw-portal)
 
-用户专栏从启动第一个工具前检查讲到策略配置，开发者专栏沿运行时调用追踪准入、身份、协议与 SDK。页面的导航、样式、交互脚本和架构图随目录分发，离线即可阅读。
+从首页选择任务，可直接进入 Qoder 首次体验、MCP 应用接入、Tokenless 压缩、SecCore 脱敏或故障排查。开发者专栏介绍配置准入、进程身份、Provider 协议和 SDK 接口。
 
-## 构建、验收与部署
+## 本地阅读与构建
 
-在本目录使用 Python 3.9 或更高版本运行以下命令。构建与验收脚本均使用 Python 标准库。
+使用 Python 3.9 或更高版本，在仓库根目录运行以下命令。
 
 ```sh
 python3 build.py
-python3 check_site.py
+python3 check_site.py --static-only
 ```
 
-只运行静态校验时，构建后执行 `python3 check_site.py --static-only`，检查全部站内链接、锚点和敏感模式。
+构建会替换 `site/`。打开 `site/index.html` 即可离线阅读，正文中的公开链接会在新标签页打开原网页。静态检查覆盖站内链接、页面锚点、资源引用、公开文风和敏感信息。
 
-构建会完整替换 `site/`。验收在本机 Linux 运行，需要已安装的 Chromium Headless Shell 和中文字体。脚本从 Playwright 浏览器缓存发现可执行文件，也可通过 `CHROMIUM_BIN` 指定已安装的浏览器。浏览器使用临时配置目录。在限制非特权用户命名空间且未配置沙箱助手的主机上，验收以无沙箱模式打开本地生成的页面。
+在装有 Chromium Headless Shell 和中文字体的 Linux 主机上运行 `python3 check_site.py`，可检查全部页面的桌面和移动端布局及交互。脚本从 Playwright 缓存查找浏览器，也可用 `CHROMIUM_BIN` 指定可执行文件。结果写入 `validation/report.json`，截图位于同一目录。
 
-两个命令成功时均返回 0。验收覆盖站内链接、跨页与页内锚点、样式和矢量图引用、源码与产物的敏感模式、浏览器脚本与资源错误。Chromium 在 1440 × 900 与 390 × 844 下分别通过本地文件和临时 HTTP 子目录加载全部页面，检查页面宽度与图片解码，操作首页角色选择、目录筛选和文章关联模块。页面清单、计数和八张截图的文件名见本地生成的 `validation/report.json`。
-
-向 `main` 推送或手动运行部署工作流后，GitHub Actions 会构建、执行静态校验，并将通过校验的站点发布到 GitHub Pages。
-
-自行部署时把整个 `site/` 目录的内容复制到静态服务器的发布目录，保留子目录结构。服务器可使用域名根目录或任意前缀。分发离线副本时打包同一目录，解压后打开 `index.html`。
+推送到 `main` 后，GitHub Actions 会构建并检查站点，再发布到 GitHub Pages。自行部署时，将 `site/` 的内容连同子目录复制到静态服务器。
 
 ## 目录与输入
 
 | 位置 | 用途 |
 | --- | --- |
-| `SPEC.json` | 站名、源码版本、公开材料规则与内容规划 |
-| `content/overview.json` | 首页标题、角色说明、能力卡片和两条阅读路线 |
+| `SPEC.json` | 站名、源码版本、图稿与专栏目录 |
+| `content/overview.json` | 首页标题、任务入口、角色说明与阅读路线 |
 | `content/user/`、`content/dev/` | 两个读者视角的 Markdown 文章 |
 | `content/crates.json` | 工程模块、源码路径、依赖关系与读者接触点 |
 | `diagrams/` | SVG 图稿及其 Python 生成脚本 |
@@ -63,7 +59,7 @@ python3 check_site.py
 
 `slug` 使用小写英文字母、数字和短横线。发布后保留该值可维持引用地址。示例会生成 `site/user/read-audit.html`。生成器扫描两个专栏目录，按 `order` 排列文章并更新首页路线、专栏索引与上一篇／下一篇。章节标题生成目录和锚点。
 
-正文支持标题、段落、强调、平铺列表、管道表格、行内代码、围栏代码、相对链接和独立成行的图片。给代码围栏标注 `bash`、`yaml`、`json`、`c` 等语言。引用另一篇文章时使用相对 Markdown 文件名，构建时会换成该文的发布地址。公开网页引用在正文中链接至本页的来源条目，可复制完整地址。选择文章配图可打开原始 SVG。
+正文支持标题、段落、强调、平铺列表、管道表格、行内代码、围栏代码、相对链接和独立成行的图片。给代码围栏标注 `bash`、`yaml`、`json`、`c` 等语言。引用另一篇文章时使用相对 Markdown 文件名，构建时会换成该文的发布地址。引用公开网页时使用完整 HTTPS 地址。选择文章配图可打开原始 SVG。
 
 ## 修改模块与图稿
 

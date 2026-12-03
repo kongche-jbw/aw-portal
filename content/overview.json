@@ -1,22 +1,29 @@
 {
   "hero": {
     "title": "让不同 Agent\n共用一套工具策略",
-    "summary": "Agentic Warden（AW）把检查接到已有 Agent 的真实调用点。用户可以保留原来的模型、登录方式和工具权限，在一份配置里选择谁来检查、何时阻断，以及哪些结果可以交给模型。",
+    "summary": "用 Agentic Warden（AW）在工具执行前检查参数，在结果交给模型前压缩长文本或遮盖敏感字段。Agent 沿用原有的登录方式、模型和工具权限。",
     "version": "0.2.3+"
   },
+  "tasks": [
+    {"title": "五分钟体验 Qoder 拦截", "description": "用同一个工具读取两个文件，对照放行与阻断记录。", "href": "user/quickstart.html#首次体验-qoder"},
+    {"title": "接入已有 MCP 应用", "description": "用原生方式启动 Python 或 Node.js 客户端，按 PID 挂接后发起调用。", "href": "user/quickstart.html#接入已有-mcp-客户端"},
+    {"title": "启用 Tokenless 压缩", "description": "压缩构建日志，对照模型收到的文本和工具退出状态。", "href": "user/scenarios-and-providers.html#用-tokenless-压缩长输出"},
+    {"title": "配置 SecCore 脱敏", "description": "遮盖报告中的敏感字段，扫描失败时扣留整份结果。", "href": "user/scenarios-and-providers.html#用-seccore-遮盖敏感数据"},
+    {"title": "排查准入与挂接问题", "description": "按启动报错、连接超时或结果扣留查找处理方法。", "href": "user/scenarios-and-providers.html#准入与运行故障排查"}
+  ],
   "roles": [
-    {"name": "User", "title": "选择保护目标", "description": "用户选择受管应用、策略提供方和必需效果，并决定检查失败时如何处理。"},
-    {"name": "AW", "title": "核验来源并组装策略", "description": "AW 核验运行时对端，将会话和调用关联到已准入的任务，按配置顺序调用 Provider。"},
-    {"name": "Provider", "title": "作出具体策略判断", "description": "Provider 解释自己的规则，对这次输入返回检查结果或改写建议，由框架在获准的执行点采纳。"}
+    {"name": "User", "title": "选择策略", "description": "指定受管应用、检查步骤和故障处理方式。"},
+    {"name": "AW", "title": "接入工具调用", "description": "核验调用来源和入口能力，按配置顺序调用 Provider。"},
+    {"name": "Provider", "title": "执行检查", "description": "按规则检查参数或结果，返回阻断决定、审批请求或替换内容。"}
   ],
   "metrics": [
-    {"value": "10", "label": "原生框架适配", "description": "同一套配置语义覆盖十个原生适配目标，每个入口单独声明能执行的效果。"},
-    {"value": "7", "label": "离线 SDK 包", "description": "3 个 Python wheel、4 个 npm tarball。两种语言的核心包均支持内置 MCP 客户端 Profile。"},
-    {"value": "16", "label": "Hook 事件词表", "description": "从会话开始到工具结果交付，运行时按事件、Provider 操作和执行点能力逐项准入。"},
-    {"value": "2", "label": "官方 Provider", "description": "Tokenless 压缩工具文本，SecCore 检查工具、敏感数据和 Skill。用户也可接入自有规则。"}
+    {"value": "10", "label": "原生框架适配", "description": "各入口声明支持的事件，以及能阻断或改写的内容。"},
+    {"value": "7", "label": "离线 SDK 包", "description": "3 个 Python wheel 和 4 个 npm 包。两种语言的核心包均内置 MCP 客户端接入。"},
+    {"value": "16", "label": "标准 Hook 事件", "description": "覆盖会话、用户输入、工具调用和轮次结束等环节。"},
+    {"value": "2", "label": "官方 Provider", "description": "Tokenless 压缩工具文本，SecCore 检查工具参数、结果与 Skill。"}
   ],
   "perspectives": [
-    {"id": "user", "title": "用户视角", "description": "从一个能正常运行的 Agent 开始，接通 Hook，再选择压缩、脱敏或审批策略。", "entry": "user/01-positioning-and-vision.md", "action": "了解定位与接入"},
-    {"id": "dev", "title": "开发者视角", "description": "沿一条工具调用追踪离线准入、进程核验、Provider 协议与 SDK 执行点。", "entry": "dev/01-admission-and-descriptor.md", "action": "阅读准入与 Descriptor"}
+    {"id": "user", "title": "用户视角", "description": "在原有 Agent 上验证第一条规则，再为自己的应用选择策略。", "entry": "user/02-quickstart.md", "action": "开始首次体验"},
+    {"id": "dev", "title": "开发者视角", "description": "沿一次调用了解配置准入、进程核验、Provider 协议与 SDK 接口。", "entry": "dev/01-admission-and-descriptor.md", "action": "阅读准入与 Descriptor"}
   ]
 }

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1156" role="img" aria-labelledby="03-crate-dependency-map-title 03-crate-dependency-map-desc" lang="zh-CN" font-family="'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif">
-  <title id="03-crate-dependency-map-title">从 SDK 包定位到 Rust 依赖</title>
-  <desc id="03-crate-dependency-map-desc">五个框架适配包复用两个语言核心包。下表按源码职责分层，每个实心点表示一项直接 Cargo 依赖。</desc>
+  <title id="03-crate-dependency-map-title">SDK 包与 Rust 组件依赖</title>
+  <desc id="03-crate-dependency-map-desc">五个框架适配包分别依赖对应语言的核心包。矩阵中的圆点表示行组件直接依赖列组件。</desc>
   <defs>
     <marker id="03-crate-dependency-map-tip-526d82" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#526d82" stroke-width="1.8" stroke-linejoin="round" />
@@ -12,8 +12,8 @@
   </defs>
   <rect x="0" y="0" width="1200" height="1156" rx="0" fill="#f8fafb" stroke="none" />
   <rect x="40" y="38" width="6" height="40" rx="3" fill="#155d4e" stroke="none" />
-  <text x="64" y="70" fill="#152a3e" font-size="34" font-weight="700" text-anchor="start">从 SDK 包定位到 Rust 依赖</text>
-  <text x="64" y="110" fill="#43596c" font-size="19" font-weight="400" text-anchor="start">五个框架适配包复用两个语言核心包。下表按源码职责分层，每个实心点表示一项直接 Cargo 依赖。</text>
+  <text x="64" y="70" fill="#152a3e" font-size="34" font-weight="700" text-anchor="start">SDK 包与 Rust 组件依赖</text>
+  <text x="64" y="110" fill="#43596c" font-size="19" font-weight="400" text-anchor="start">五个框架适配包分别依赖对应语言的核心包。矩阵中的圆点表示行组件直接依赖列组件。</text>
   <line x1="40" y1="138" x2="1160" y2="138" stroke="#d5dfe4" />
   <g data-role="card">
     <rect x="48" y="160" width="534" height="136" rx="12" fill="#eaf2fc" stroke="#bed2ec" />
@@ -33,7 +33,7 @@
     <text x="938" y="263" fill="#43596c" font-size="15" font-weight="400" text-anchor="start">公共客户端</text>
   </g>
   <path d="M 902 227 H 926" fill="none" stroke="#526d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#03-crate-dependency-map-tip-526d82)" />
-  <text x="48" y="336" fill="#43596c" font-size="18" font-weight="400" text-anchor="start">SDK 经服务协议接入 AW。两个具体 Provider 各自构建，通过 stdio 接收请求。</text>
+  <text x="48" y="336" fill="#43596c" font-size="18" font-weight="400" text-anchor="start">SDK 通过服务协议接入 AW。SecCore 和 Tokenless 各自构建，通过标准输入输出与 Host 通信。</text>
   <rect x="48" y="364" width="1104" height="742" rx="16" fill="#ffffff" stroke="#cfdae1" />
   <text x="68" y="403" fill="#152a3e" font-size="18" font-weight="700" text-anchor="start">依赖方 ↓</text>
   <text x="209" y="403" fill="#43596c" font-size="16" font-weight="400" text-anchor="start">被依赖项 →</text>
@@ -48,7 +48,7 @@
   <text x="1009" y="403" fill="#77531c" font-size="15" font-weight="700" text-anchor="middle">exec</text>
   <text x="1089" y="403" fill="#77531c" font-size="15" font-weight="700" text-anchor="middle">provider</text>
   <rect x="60" y="420" width="1080" height="32" rx="5" fill="#e4f4ed" stroke="none" />
-  <text x="72" y="442" fill="#155d4e" font-size="15" font-weight="700" text-anchor="start">运行态服务与接入</text>
+  <text x="72" y="442" fill="#155d4e" font-size="15" font-weight="700" text-anchor="start">运行时服务与接入</text>
   <text x="76" y="478" fill="#152a3e" font-size="18" font-weight="500" text-anchor="start">aw-cli</text>
   <circle cx="449" cy="471" r="6" fill="#155d4e" />
   <circle cx="529" cy="471" r="6" fill="#155d4e" />
@@ -116,6 +116,6 @@
   <circle cx="1009" cy="1039" r="6" fill="#284d83" />
   <circle cx="1089" cy="1039" r="6" fill="#284d83" />
   <line x1="68" y1="1058" x2="1132" y2="1058" stroke="#e3e9ed" />
-  <text x="68" y="1090" fill="#43596c" font-size="16" font-weight="400" text-anchor="start">列名省略 aw- 前缀。空白表示无直接普通依赖，测试依赖和进程间调用均单独核对。</text>
+  <text x="68" y="1090" fill="#43596c" font-size="16" font-weight="400" text-anchor="start">列名省略 aw- 前缀。矩阵仅显示 Cargo 的普通直接依赖。</text>
   <text x="48" y="1139" fill="#43596c" font-size="16" font-weight="400" text-anchor="start">源码入口    src/aw/Cargo.toml   ·   各组件 Cargo.toml   ·   distribution/packaging/aw/sdk_candidate.py</text>
 </svg>

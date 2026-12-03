@@ -60,6 +60,11 @@ i { color: #99a99b; font-style: normal }
 .role-notes strong { color: #fff }
 .home-section { margin-top: 36px }
 .home-section > h2 { margin-bottom: 18px }
+.task-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)) }
+.task-card { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-decoration: none }
+.task-card strong { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.task-card span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px }
+.task-card:hover, .task-card:focus-visible { border-color: var(--green); background: #eff6ed }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px }
 .metric, .track-card, .plate, .module { background: var(--card); border: 1px solid var(--line); border-radius: 10px }
 .metric { padding: 19px 21px 18px }
