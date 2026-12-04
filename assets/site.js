@@ -64,3 +64,23 @@ if (sections.length && "IntersectionObserver" in window) {
   }, {rootMargin: "-15% 0px -65%"});
   sections.forEach(section => observer.observe(section));
 }
+
+const capability = document.querySelector(".bp-matrix");
+if (capability) {
+  const toggle = document.getElementById("show-optin");
+  if (toggle) {
+    const apply = () => capability.classList.toggle("hide-optin", !toggle.checked);
+    toggle.addEventListener("change", apply);
+    apply();
+  }
+  let hot = [];
+  const clear = () => { hot.forEach(node => node.classList.remove("hot")); hot = []; };
+  capability.addEventListener("mouseover", event => {
+    const cell = event.target.closest("[data-col]");
+    clear();
+    if (!cell) return;
+    hot = [...capability.querySelectorAll('[data-col="' + cell.dataset.col + '"]')];
+    hot.forEach(node => node.classList.add("hot"));
+  });
+  capability.addEventListener("mouseleave", clear);
+}

@@ -53,7 +53,7 @@ Qoder SDK、QwenPaw 和 AgentScope 选择原生 `Skill` 工具，Hermes 本地�
 
 ## 为单次工具调用请求审批
 
-协作式 Codex stdio worker 支持 AW 单次审批。普通 Codex TUI 使用原生审批。独立 Qoder CLI 的命令 Hook 不支持单次审批策略，启动时会拒绝要求 `ask` 的配置。
+八个框架的固定版本入口支持 AW 单次审批，入口与版本见[按需 Profile 清单](../matrix.html#optin)。下文以 Codex 为例：协作式 Codex stdio worker 支持 AW 单次审批，普通 Codex TUI 使用原生审批。独立 Qoder CLI 的命令 Hook 不支持单次审批策略，启动时会拒绝要求 `ask` 的配置。
 
 在 Codex 0.166.0 的协作式 worker 上选择 `codex-gateway-approvals` Profile，使用已认证的 Responses 网关和固定工作目录。该入口覆盖 `exec_command` 和 `apply_patch`。把声明支持 `ask` 的 Provider 配到 `tool.before`，步骤使用 `effects: [ask]`，事件的 `approval_timeout_ms` 指定答复期限。应用通过 `onApprovalRequested` 展示工具名、完整参数和实际工作目录，网关在发布这次调用前等待 `gateToolCall` 返回。[Codex 审批接线示例](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/developer-guide/zh/aw/agents/codex.md#单次工具审批)
 
@@ -61,7 +61,7 @@ Qoder SDK、QwenPaw 和 AgentScope 选择原生 `Skill` 工具，Hermes 本地�
 
 ## 十个原生适配目标的选择表
 
-十个目标的默认 Profile 都支持工具前阻断和工具后文本替换。表中列出差异，“—”表示默认 Profile 未声明该能力。严格扣留可从上方的 SecCore 受管入口接入，单次审批可从 Codex 协作式 worker 接入。[完整框架与入口矩阵](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/aw/capabilities.md)
+十个目标的默认 Profile 都支持工具前阻断和工具后文本替换。表中列出差异，“—”表示默认 Profile 未声明该能力。严格扣留可从上方的 SecCore 受管入口接入。单次审批、最终结果门与内置 MCP 的入口和版本见[能力矩阵的按需 Profile 清单](../matrix.html#optin)。[官方完整矩阵](https://github.com/agentic-os-org/ANOLISA/blob/main/docs/user-guide/zh/aw/capabilities.md)
 
 | 目标 | 工具前改参 | 观察轮次停止 | 观察会话结束 |
 | --- | --- | --- | --- |

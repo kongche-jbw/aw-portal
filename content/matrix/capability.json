@@ -1,0 +1,566 @@
+{
+  "source": {
+    "repo": "agentic-os-org/ANOLISA",
+    "commit": "bcf73c07c",
+    "version": "0.2.3+",
+    "manifest": "src/aw/tests/regression-matrix.json",
+    "note": "默认与审批 Profile 由同目录 regression-matrix.json 快照生成；最终结果门、内置 MCP Profile 与特殊能力按同一提交的能力矩阵文档整理。"
+  },
+  "doc_base": "https://github.com/agentic-os-org/ANOLISA/blob/main/",
+  "effects": {
+    "observe": {
+      "glyph": "观",
+      "label": "观察",
+      "hint": "记录事件，不改变原生流程"
+    },
+    "block": {
+      "glyph": "拦",
+      "label": "阻断",
+      "hint": "拒绝本次提交、调用或请求"
+    },
+    "replace_input": {
+      "glyph": "改",
+      "label": "改写输入",
+      "hint": "执行前替换工具参数"
+    },
+    "replace_result": {
+      "glyph": "替",
+      "label": "替换结果",
+      "hint": "交给模型前替换获准文本槽，用于压缩或脱敏"
+    },
+    "ask": {
+      "glyph": "批",
+      "label": "单次审批",
+      "hint": "挂起调用，经宿主界面确认后仅放行这一次"
+    }
+  },
+  "phases": [
+    {
+      "id": "session",
+      "label": "会话开始",
+      "hooks": [
+        "session.start"
+      ]
+    },
+    {
+      "id": "input",
+      "label": "用户输入",
+      "hooks": [
+        "input.submit"
+      ]
+    },
+    {
+      "id": "model",
+      "label": "模型请求",
+      "hooks": [
+        "model.before_request"
+      ]
+    },
+    {
+      "id": "tool",
+      "label": "工具调用",
+      "hooks": [
+        "tool.before",
+        "permission.request",
+        "tool.after",
+        "security.violation"
+      ]
+    },
+    {
+      "id": "compact",
+      "label": "上下文压缩",
+      "hooks": [
+        "compact.before",
+        "compact.after"
+      ]
+    },
+    {
+      "id": "subagent",
+      "label": "子 Agent",
+      "hooks": [
+        "subagent.start",
+        "subagent.stop"
+      ]
+    },
+    {
+      "id": "close",
+      "label": "收尾",
+      "hooks": [
+        "turn.stop",
+        "session.end"
+      ]
+    }
+  ],
+  "hooks": {
+    "session.start": {
+      "title": "会话开始",
+      "status": "shipped",
+      "semantics": "会话创建、加载或恢复时通知 Provider。",
+      "use": "登记会话归属，建立审计上下文。",
+      "effects": [
+        "observe"
+      ],
+      "on_error": "report",
+      "tool_selector": false,
+      "yaml": "session.start:\n  enabled: true\n  steps:\n    - id: log-session\n      provider: audit\n      effects: [observe]\n      on_error: report",
+      "notes": "各框架的原生接点不同，例如 QwenPaw/AgentScope 在首次已准入回复时记录，Pi 在工厂创建时记录。",
+      "doc": "docs/user-guide/zh/aw/capabilities.md"
+    },
+    "input.submit": {
+      "title": "用户提交",
+      "status": "shipped",
+      "semantics": "用户输入到达原生提交点，模型派发前检查文本并关联会话与轮次。",
+      "use": "拦截提示注入或敏感输入。",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "on_error": "block / report",
+      "tool_selector": false,
+      "yaml": "input.submit:\n  enabled: true\n  required: true\n  steps:\n    - id: prompt-check\n      provider: security\n      effects: [observe, block]\n      on_error: block",
+      "notes": "各入口在已验证的文本路径上准入；输入拒绝只拒绝该次提交，清理后可继续。",
+      "doc": "docs/user-guide/zh/aw/security.md"
+    },
+    "model.before_request": {
+      "title": "模型请求",
+      "status": "contract",
+      "semantics": "模型请求到达已验证的发送边界；元数据含 request_id、attempt、model、协议类别与正文 SHA-256。",
+      "use": "按模型、协议和正文指纹放行或停止发送，对账出站请求。",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "on_error": "block / report",
+      "tool_selector": false,
+      "yaml": "model.before_request:\n  enabled: true\n  steps:\n    - id: egress\n      provider: audit\n      effects: [observe]\n      on_error: report",
+      "notes": "公共合同已合入；内置原生 Profile 尚未声明该点位，配置会在准入时被拒绝。",
+      "doc": "docs/developer-guide/zh/aw/providers/protocol.md"
+    },
+    "tool.before": {
+      "title": "工具执行前",
+      "status": "shipped",
+      "semantics": "原生执行前的工具意图，可按工具名选择。",
+      "use": "拦截高危命令、校验 Skill、改写参数，或请求一次人工审批。",
+      "effects": [
+        "observe",
+        "block",
+        "replace_input",
+        "ask"
+      ],
+      "on_error": "block / report",
+      "tool_selector": true,
+      "yaml": "tool.before:\n  enabled: true\n  required: true\n  match:\n    tools: [bash]\n  steps:\n    - id: deny-risky\n      provider: security\n      effects: [block]\n      on_error: block",
+      "notes": "「批」需选择对应审批 Profile 并在应用中注册 onApprovalRequested；拒绝、取消或超时都不执行。",
+      "doc": "docs/developer-guide/zh/aw/configuration.md"
+    },
+    "permission.request": {
+      "title": "权限请求",
+      "status": "optin",
+      "semantics": "宿主发起原生权限判断；通过已配置检查后交给宿主审批界面。",
+      "use": "统一接管多框架的 Shell、补丁或终端审批弹窗。",
+      "effects": [
+        "ask"
+      ],
+      "on_error": "block",
+      "tool_selector": false,
+      "yaml": "permission.request:\n  enabled: true\n  approval_timeout_ms: 60000\n  steps: []",
+      "notes": "仅交互审批 Profile 支持。approval_timeout_ms 取 100–300000 毫秒，默认 60000。",
+      "doc": "docs/user-guide/zh/aw/capabilities.md"
+    },
+    "tool.after": {
+      "title": "工具执行后",
+      "status": "shipped",
+      "semantics": "原生工具完成，包含宿主报告的失败，结果交给模型前处理。",
+      "use": "Tokenless 压缩长输出、SecCore 遮盖敏感字段，检查失败时扣留结果。",
+      "effects": [
+        "observe",
+        "replace_result"
+      ],
+      "on_error": "report / block / withhold_result",
+      "tool_selector": true,
+      "yaml": "tool.after:\n  enabled: true\n  steps:\n    - id: compress\n      provider: tokenless\n      operation: post_tool\n      effects: [replace_result]\n      on_error: report",
+      "notes": "每条后置链只允许一个结果替换步骤，放在最后。withhold_result 只在声明了该动作的入口可用。",
+      "doc": "docs/user-guide/zh/aw/tokenless.md"
+    },
+    "security.violation": {
+      "title": "最终结果门",
+      "status": "optin",
+      "semantics": "原生结果和改写全部完成后、交给模型前的最终检查。",
+      "use": "防止原生插件在后置检查之后再次改写结果。",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "on_error": "block / report",
+      "tool_selector": false,
+      "yaml": "security.violation:\n  enabled: true\n  required: true\n  steps:\n    - id: final-gate\n      provider: security\n      effects: [observe, block]\n      on_error: block",
+      "notes": "要求精确构建与入口，未知构建拒绝必需策略。结果替换仍由 tool.after 负责。",
+      "doc": "docs/user-guide/zh/aw/capabilities.md"
+    },
+    "compact.before": {
+      "title": "压缩开始",
+      "status": "contract",
+      "semantics": "一次上下文压缩开始；含 compaction.id 与 manual/automatic 触发方式。",
+      "use": "记录压缩时机；支持原生否决的入口可阻断压缩。",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "on_error": "block / report",
+      "tool_selector": false,
+      "yaml": "compact.before:\n  enabled: true\n  steps:\n    - id: log-compact\n      provider: audit\n      effects: [observe]\n      on_error: report",
+      "notes": "公共合同已合入，等待各框架原生 Profile 验收。",
+      "doc": "docs/developer-guide/zh/aw/providers/protocol.md"
+    },
+    "compact.after": {
+      "title": "压缩提交",
+      "status": "contract",
+      "semantics": "原生运行时提交压缩后的新历史；取消、失败或历史未变时不产生。",
+      "use": "对账压缩前后的上下文版本。",
+      "effects": [
+        "observe"
+      ],
+      "on_error": "report",
+      "tool_selector": false,
+      "yaml": "compact.after:\n  enabled: true\n  steps:\n    - id: log-commit\n      provider: audit\n      effects: [observe]\n      on_error: report",
+      "notes": "公共合同已合入，等待各框架原生 Profile 验收。",
+      "doc": "docs/developer-guide/zh/aw/providers/protocol.md"
+    },
+    "subagent.start": {
+      "title": "子 Agent 启动",
+      "status": "planned",
+      "semantics": "原生子 Agent 启动。",
+      "use": "把子任务归属到父会话。",
+      "effects": [],
+      "on_error": "—",
+      "tool_selector": false,
+      "yaml": "",
+      "notes": "规划中。",
+      "doc": "docs/developer-guide/zh/aw/configuration.md"
+    },
+    "subagent.stop": {
+      "title": "子 Agent 停止",
+      "status": "planned",
+      "semantics": "原生子 Agent 到达停止点。",
+      "use": "收齐子任务结果与归属。",
+      "effects": [],
+      "on_error": "—",
+      "tool_selector": false,
+      "yaml": "",
+      "notes": "规划中。",
+      "doc": "docs/developer-guide/zh/aw/configuration.md"
+    },
+    "turn.stop": {
+      "title": "轮次停止",
+      "status": "shipped",
+      "semantics": "任务停止检查，记录停止原因；不代表任务成功。",
+      "use": "观察中断与迭代耗尽；支持阻断的入口可要求 Agent 继续。",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "on_error": "block / report",
+      "tool_selector": false,
+      "yaml": "turn.stop:\n  enabled: true\n  steps:\n    - id: stop-reason\n      provider: audit\n      effects: [observe]\n      on_error: report",
+      "notes": "Claude SDK 与通用 SDK 支持阻断；Qoder 固定版本的 Stop 回调缺少轮次 ID。",
+      "doc": "docs/user-guide/zh/aw/capabilities.md"
+    },
+    "session.end": {
+      "title": "会话结束",
+      "status": "shipped",
+      "semantics": "会话管理方已成功关闭本次活跃会话实例。",
+      "use": "关闭审计记录、释放会话资源。",
+      "effects": [
+        "observe"
+      ],
+      "on_error": "report",
+      "tool_selector": false,
+      "yaml": "session.end:\n  enabled: true\n  steps:\n    - id: close-session\n      provider: audit\n      effects: [observe]\n      on_error: report",
+      "notes": "AgentScope、QwenPaw 需要应用持有明确的关闭动作，可经通用 SDK 的 session_end 补充。",
+      "doc": "docs/user-guide/zh/aw/capabilities.md"
+    }
+  },
+  "system_events": [
+    {
+      "id": "runtime.observed",
+      "semantics": "可信来源登记运行实例"
+    },
+    {
+      "id": "runtime.exited",
+      "semantics": "可信来源观测根运行实例退出"
+    },
+    {
+      "id": "coverage.changed",
+      "semantics": "已观测接入覆盖发生变化"
+    }
+  ],
+  "lanes": [
+    {
+      "group": "原生框架",
+      "items": [
+        {
+          "id": "qoder",
+          "name": "Qoder CLI",
+          "entry": "CLI",
+          "baseline": "1.1.64",
+          "doc": "docs/developer-guide/zh/aw/agents/qoder.md"
+        },
+        {
+          "id": "codex",
+          "name": "Codex CLI",
+          "entry": "TUI / exec / app-server",
+          "baseline": "0.163.0、0.166.0",
+          "doc": "docs/developer-guide/zh/aw/agents/codex.md"
+        },
+        {
+          "id": "qoder-sdk",
+          "name": "Qoder SDK",
+          "entry": "Node.js worker",
+          "baseline": "1.0.56 / Worker 1.1.78",
+          "doc": "docs/developer-guide/zh/aw/agents/qoder-sdk.md"
+        },
+        {
+          "id": "openclaw",
+          "name": "OpenClaw",
+          "entry": "Gateway",
+          "baseline": "2026.9.6",
+          "doc": "docs/developer-guide/zh/aw/agents/openclaw.md"
+        },
+        {
+          "id": "deepseek-harness",
+          "name": "DeepSeek Harness",
+          "entry": "headless CLI",
+          "baseline": "0.2.1-rc.5",
+          "doc": "docs/developer-guide/zh/aw/agents/deepseek-harness.md"
+        },
+        {
+          "id": "qwenpaw",
+          "name": "QwenPaw",
+          "entry": "App / API",
+          "baseline": "2.2.2.post1",
+          "doc": "docs/developer-guide/zh/aw/agents/qwenpaw.md"
+        },
+        {
+          "id": "hermes",
+          "name": "Hermes",
+          "entry": "chat / Gateway",
+          "baseline": "0.23.1",
+          "doc": "docs/developer-guide/zh/aw/agents/hermes.md"
+        },
+        {
+          "id": "agentscope",
+          "name": "AgentScope",
+          "entry": "Python worker",
+          "baseline": "2.0.6",
+          "doc": "docs/developer-guide/zh/aw/agents/agentscope.md"
+        },
+        {
+          "id": "pi",
+          "name": "Pi",
+          "entry": "Node.js worker",
+          "baseline": "0.84.2–1.5.2",
+          "doc": "docs/developer-guide/zh/aw/agents/pi.md"
+        },
+        {
+          "id": "claude-sdk",
+          "name": "Claude SDK",
+          "entry": "Python worker",
+          "baseline": "0.2.88 / CLI 2.1.161",
+          "doc": "docs/developer-guide/zh/aw/agents/claude-sdk.md"
+        }
+      ]
+    },
+    {
+      "group": "自研应用",
+      "items": [
+        {
+          "id": "sdk",
+          "name": "通用 SDK",
+          "entry": "Python / TypeScript",
+          "baseline": "adapter: sdk",
+          "doc": "docs/developer-guide/zh/aw/deployment/native-sdk.md"
+        }
+      ]
+    },
+    {
+      "group": "内置 MCP",
+      "items": [
+        {
+          "id": "mcp.client.python",
+          "name": "MCP · Python",
+          "entry": "ClientSession.call_tool",
+          "baseline": "mcp 1.26.0–2.3.0",
+          "doc": "docs/developer-guide/zh/aw/deployment/native-sdk.md",
+          "events": {
+            "tool.before": [
+              "observe",
+              "block",
+              "replace_input"
+            ],
+            "tool.after": [
+              "observe",
+              "replace_result"
+            ]
+          }
+        },
+        {
+          "id": "mcp.client.ts",
+          "name": "MCP · Node.js",
+          "entry": "Client.callTool",
+          "baseline": "@modelcontextprotocol/sdk 1.32.2",
+          "doc": "docs/developer-guide/zh/aw/deployment/native-sdk.md",
+          "events": {
+            "tool.before": [
+              "observe",
+              "block",
+              "replace_input"
+            ],
+            "tool.after": [
+              "observe",
+              "replace_result"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "optin": [
+    {
+      "lane": "claude-sdk",
+      "hook": "security.violation",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "profile": "精确构建最终结果门",
+      "version": "精确匹配的 Python / TypeScript SDK 与 bundled CLI",
+      "scope": "Post 回调完成后检查序列化工具结果",
+      "enable": "使用已验证构建；未知构建拒绝必需策略"
+    },
+    {
+      "lane": "openclaw",
+      "hook": "security.violation",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "profile": "Gateway 最终检查（实验）",
+      "version": "2026.9.5–2026.9.7",
+      "scope": "显式 OpenAI-completions 前台 Gateway",
+      "enable": "前台 Gateway、非 reloadable 模式"
+    },
+    {
+      "lane": "qoder-sdk",
+      "hook": "security.violation",
+      "effects": [
+        "observe",
+        "block"
+      ],
+      "profile": "前台 legacy 最终检查",
+      "version": "1.0.57 / Worker 1.1.81",
+      "scope": "单次前台 Bash Query，Linux arm64/x64",
+      "enable": "未覆盖的传输与运行时构建拒绝放行"
+    },
+    {
+      "lane": "codex",
+      "hook": "session.end",
+      "effects": [
+        "observe"
+      ],
+      "profile": "exec --ephemeral",
+      "version": "0.163.0、0.166.0",
+      "scope": "临时会话关闭",
+      "enable": "session.end.budget_ms 设为 1–1000 毫秒"
+    }
+  ],
+  "approval_enable": "aw config descriptor --profile <名称> 生成描述符；应用注册 onApprovalRequested",
+  "special": {
+    "labels": {
+      "approval": {
+        "label": "审批",
+        "hint": "单次工具审批 Profile"
+      },
+      "final": {
+        "label": "终检",
+        "hint": "最终结果门 security.violation"
+      },
+      "mcp": {
+        "label": "MCP",
+        "hint": "受管 MCP 调用"
+      },
+      "update": {
+        "label": "热更",
+        "hint": "空闲时更新策略，无需重启应用"
+      },
+      "pii": {
+        "label": "PII",
+        "hint": "工具 PII 输入阻断与结果遮盖已验收"
+      },
+      "skill": {
+        "label": "Skill",
+        "hint": "加载前校验本地 Skill 签名"
+      },
+      "lease": {
+        "label": "凭据",
+        "hint": "任务私有凭据，Hook 只见脱敏视图"
+      }
+    },
+    "lanes": {
+      "qoder-sdk": [
+        "mcp",
+        "update",
+        "pii",
+        "skill"
+      ],
+      "qwenpaw": [
+        "mcp",
+        "update",
+        "pii",
+        "skill"
+      ],
+      "agentscope": [
+        "mcp",
+        "update",
+        "skill",
+        "lease"
+      ],
+      "claude-sdk": [
+        "mcp",
+        "update"
+      ],
+      "hermes": [
+        "skill"
+      ],
+      "pi": [
+        "skill"
+      ],
+      "mcp.client.python": [
+        "mcp"
+      ],
+      "mcp.client.ts": [
+        "mcp"
+      ]
+    },
+    "doc": "docs/user-guide/zh/aw/capabilities.md"
+  },
+  "entry_modes": [
+    {
+      "title": "受管启动",
+      "who": "AW 启动 Agent",
+      "command": "aw run --config \"$config\" --agent <目标>",
+      "fit": "CLI 与 Gateway 类框架、内置 MCP Profile 试用"
+    },
+    {
+      "title": "原生预装",
+      "who": "应用自行启动",
+      "command": "aw instance setup --config \"$config\" --agent <目标> --directory <私有目录>",
+      "fit": "沿用原有启动脚本，把输出的 environment 加入启动环境"
+    },
+    {
+      "title": "先启后挂",
+      "who": "应用已在运行",
+      "command": "aw connect --config \"$config\" --sdk-pid <应用 PID>",
+      "fit": "常驻 worker、SDK 应用；空闲时可用 aw disconnect 释放"
+    }
+  ]
+}

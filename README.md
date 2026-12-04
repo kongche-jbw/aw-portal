@@ -27,6 +27,7 @@ python3 check_site.py --static-only
 | `content/overview.json` | 首页标题、任务入口、角色说明与阅读路线 |
 | `content/user/`、`content/dev/` | 两个读者视角的 Markdown 文章 |
 | `content/crates.json` | 工程模块、源码路径、依赖关系与读者接触点 |
+| `content/matrix/` | 能力矩阵数据：`hook-manifest.json` 由上游回归清单生成，`capability.json` 维护 Hook 语义、泳道、按需 Profile 与特殊能力 |
 | `diagrams/` | SVG 图稿及其 Python 生成脚本 |
 | `build.py`、`markup.py`、`assets/` | 页面生成、Markdown 排版、公共样式与交互 |
 | `site/`、`validation/` | 可独立分发的网站、最近一次通过验收的截图与记录 |
@@ -74,3 +75,15 @@ python3 check_site.py
 ```
 
 新增独立图稿时将带有 `viewBox`、`title` 和 `desc` 的 SVG 放入 `diagrams/`。构建器自动收录至架构图集。文章元数据的 `diagrams` 使用文件名，正文用相对图片链接控制位置；只在元数据列出的图会附在正文之后。
+
+## 更新能力矩阵
+
+`matrix.html` 的默认单元格和审批 Profile 来自上游 `src/aw/tests/regression-matrix.json`，与官方能力矩阵同源。上游合入新的 Hook 能力后，在 ANOLISA 检出中导出该文件，再生成精简清单：
+
+```sh
+git -C /path/to/ANOLISA show <commit>:src/aw/tests/regression-matrix.json > /tmp/regression-matrix.json
+python3 sync_matrix.py /tmp/regression-matrix.json <commit>
+```
+
+同时把 `content/matrix/capability.json` 的 `source.commit` 改为同一提交，构建会检查两者一致。最终结果门、生命周期补充、内置 MCP Profile 和特殊能力不在回归清单中，按同一提交的官方能力矩阵核对后写入 `capability.json` 的 `optin`、`lanes` 与 `special`。新增 Hook 时在 `hooks` 中补充语义和示例，并放入 `phases` 中对应的生命周期阶段。
+

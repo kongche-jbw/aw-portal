@@ -5,6 +5,7 @@
     "version": "0.2.3+"
   },
   "tasks": [
+    {"title": "一页看清能力矩阵", "description": "按 Hook 和接入入口查看默认能力、按需 Profile 与配置方法。", "href": "matrix.html"},
     {"title": "五分钟体验 Qoder 拦截", "description": "用同一个工具读取两个文件，对照放行与阻断记录。", "href": "user/quickstart.html#首次体验-qoder"},
     {"title": "接入已有 MCP 应用", "description": "用原生方式启动 Python 或 Node.js 客户端，按 PID 挂接后发起调用。", "href": "user/quickstart.html#接入已有-mcp-客户端"},
     {"title": "启用 Tokenless 压缩", "description": "压缩构建日志，对照模型收到的文本和工具退出状态。", "href": "user/scenarios-and-providers.html#用-tokenless-压缩长输出"},

@@ -296,11 +296,25 @@ def interactions(browser, route):
           cards[0].querySelector('summary').click();
           return bs.length === 5 && cards[0].open;
         })()""")
+    if route == "matrix.html":
+        return browser.evaluate("""(() => {
+          const toggle = document.getElementById('show-optin');
+          const grid = document.querySelector('.bp-matrix');
+          const shown = () => [...grid.querySelectorAll('.fx.optin')].filter(t => t.offsetParent).length;
+          const before = shown();
+          toggle.click();
+          const hidden = shown();
+          toggle.click();
+          const cell = grid.querySelector('td.cell[data-col="tool.before"]');
+          cell.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+          const hot = grid.querySelectorAll('.hot[data-col="tool.before"]').length;
+          return before > 0 && hidden === 0 && shown() === before && hot > 10;
+        })()""")
     return True
 
 
 def render(pages, work):
-    samples = {"index.html": "home", "crates.html": "crates"}
+    samples = {"index.html": "home", "crates.html": "crates", "matrix.html": "matrix"}
     for track, preferred in [("user", "quickstart"), ("dev", "admission-and-descriptor")]:
         options = [p for p in pages if p.startswith(track + "/") and not p.endswith("/index.html")]
         require(options, f"No {track} articles")
@@ -334,7 +348,7 @@ def render(pages, work):
                             filename = f"{samples[route]}-{label}.png"
                             (work / filename).write_bytes(base64.b64decode(data["data"]))
                             snapshots.append(filename)
-                        if route in ("index.html", "crates.html"):
+                        if route in ("index.html", "crates.html", "matrix.html"):
                             require(interactions(browser, route), f"{route} interaction failed")
                             actions += 1
                     # Exercise the article-to-catalog deep link using its actual markup.

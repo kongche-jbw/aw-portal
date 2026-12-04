@@ -1,0 +1,362 @@
+{
+  "source": {
+    "repo": "agentic-os-org/ANOLISA",
+    "path": "src/aw/tests/regression-matrix.json",
+    "commit": "bcf73c07c",
+    "sha256": "02e3fd346a5a4e2e521d97bb44934885ca5c981d65fa1b244ea603041c0a7280"
+  },
+  "agents": {
+    "agentscope": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "agentscope-factory-approvals": {
+          "version": "2.0.6",
+          "tool": "OpenAIChatModel(stream=False), local Toolkit",
+          "events": [
+            "permission.request",
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "claude-sdk": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "turn.stop": [
+          "block",
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "claude-resident-approvals": {
+          "version": "Python 0.2.88 / CLI 2.1.161",
+          "tool": "bash",
+          "events": [
+            "permission.request",
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "hermes": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "hermes-gateway-approvals": {
+          "version": "0.23.1",
+          "tool": "terminal",
+          "events": [
+            "permission.request",
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "openclaw": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "openclaw-exec-approvals": {
+          "version": "2026.9.6",
+          "tool": "exec",
+          "events": [
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "pi": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "pi-worker-approvals": {
+          "version": "0.84.2, 1.3.0, 1.5.2",
+          "tool": "bash",
+          "events": [
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "qoder": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {}
+    },
+    "qwenpaw": {
+      "events": {
+        "session.start": [
+          "observe"
+        ],
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {}
+    },
+    "qoder-sdk": {
+      "events": {
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "qoder-bash-approvals": {
+          "version": "SDK 1.0.56 / Worker 1.1.78",
+          "tool": "bash",
+          "events": [
+            "permission.request",
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "deepseek-harness": {
+      "events": {
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "tool.before": [
+          "block",
+          "observe"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "security.violation": [
+          "block",
+          "observe"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "deepseek-cordis-approvals": {
+          "version": "0.2.1-rc.5",
+          "tool": "bash",
+          "events": [
+            "permission.request",
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "codex": {
+      "events": {
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "tool.before": [
+          "block",
+          "observe"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "turn.stop": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {
+        "codex-gateway-approvals": {
+          "version": "0.166.0",
+          "tool": "exec_command, apply_patch",
+          "events": [
+            "permission.request",
+            "tool.before"
+          ]
+        }
+      }
+    },
+    "sdk": {
+      "events": {
+        "input.submit": [
+          "block",
+          "observe"
+        ],
+        "tool.before": [
+          "block",
+          "observe",
+          "replace_input"
+        ],
+        "tool.after": [
+          "observe",
+          "replace_result"
+        ],
+        "session.start": [
+          "observe"
+        ],
+        "turn.stop": [
+          "block",
+          "observe"
+        ],
+        "session.end": [
+          "observe"
+        ]
+      },
+      "approval_profiles": {}
+    }
+  }
+}

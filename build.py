@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 
 sys.dont_write_bytecode = True
 from markup import Markdown
+import matrix
 
 ROOT = Path(__file__).resolve().parent
 GROUPS = {"rust_crates": "Rust 核心", "sdk_packages": "双语言 SDK", "providers": "官方 Providers",
@@ -67,7 +68,8 @@ def layout(page, title, body, spec, current):
     prefix = "../" if "/" in page else "./"
     links = []
     for key, route, label in (("home", "index.html", "总览"), ("user", "user/index.html", "用户视角"),
-                              ("dev", "dev/index.html", "开发者视角"), ("crates", "crates.html", "Crate 目录"),
+                              ("dev", "dev/index.html", "开发者视角"), ("matrix", "matrix.html", "能力矩阵"),
+                              ("crates", "crates.html", "Crate 目录"),
                               ("architecture", "architecture.html", "架构图集")):
         state = ' aria-current="page"' if key == current else ""
         links.append(f'<a href="{prefix}{route}"{state}>{label}</a>')
@@ -210,7 +212,8 @@ def build():
         root = ET.parse(svg).getroot()
         diagrams[svg.name] = (root.findtext("{*}title") or svg.stem, root.findtext("{*}desc") or "")
     pages = {"index.html": ("总览", homepage(overview, tracks, routes), "home"),
-             "crates.html": ("Crate 目录", catalog(modules), "crates")}
+             "crates.html": ("Crate 目录", catalog(modules), "crates"),
+             "matrix.html": ("能力矩阵", matrix.page(lambda route, label: link("./" + route, label)), "matrix")}
     gallery = []
     for filename, (title, desc) in diagrams.items():
         dest = "./diagrams/" + filename
